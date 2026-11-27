@@ -38,7 +38,7 @@ Preferencias confirmadas: todos los servicios, toda España, sin especializació
 ## 4. Vídeos y testimonios
 
 - [x] Los cinco vídeos iniciales están grabados, optimizados, integrados en local y subidos a GitHub: presentación y proceso de contacto en home; Google Ads y Meta Ads en sus landings; diseño web en página pública y landing.
-- [ ] Confirmar subida de los últimos vídeos, portadas, PHP, CSS/JS generados y manifiesto a Arsys. Revisar reproducción, portadas, audio, subtítulos y formato móvil/escritorio.
+- [x] El equipo confirma publicados en Arsys los cinco vídeos iniciales. Publicación cerrada. No se solicitan de nuevo esas subidas.
 - [ ] Comprobar que los cinco vídeos se reproducen al aparecer sin sonido y se pausan al salir/cambiar de pestaña; confirmar que los controles permiten activar sonido y pausar manualmente.
 - [ ] Preparar vídeos de los demás servicios cuando haya material; ya no están pendientes los cinco iniciales.
 - [ ] Recopilar testimonios de TecniRefinish y Cantabria Kebab con permiso de publicación.
@@ -116,7 +116,7 @@ Los estados anteriores se conservan en [el histórico](docs/pendientes-historico
 
 - [x] Presentación de Rebeca integrada en local en la home, antes de las fotos del equipo. MP4 H.264/AAC vertical 720 × 1280, duración aproximada de 60 segundos, 7,4 MB frente a 86 MB del original. Se conserva el contenido visual del vídeo, incluida su portada inicial.
 - [x] Portada JPEG, controles, reproducción móvil, sin autoplay y `preload=none`. No se incorpora el vídeo general a las landings específicas.
-- [ ] Revisar reproducción, sonido y subtítulos en móvil/escritorio y subir `index.php`, `includes/team-section.php`, `includes/asset-manifest.php`, CSS generados, `img/videos/presentacion-soto-digital.mp4`, `img/videos/presentacion-soto-digital-portada.jpg` y sitemap a Arsys. El original MOV no se copia al proyecto.
+- [x] Subida de este vídeo y su integración a Arsys confirmada por el equipo; sustituye la tarea de publicación anterior.
 - [ ] Continúan pendientes los vídeos específicos de servicios.
 
 - Vídeo de presentación: portada sustituida por el JPG aportado por el equipo. Inicio automático silenciado al estar al menos un 50 % visible, pausa al salir de pantalla o cambiar de pestaña; se respeta la pausa manual. Controles para activar sonido. Falta comprobar el comportamiento en navegador y publicar archivos/manifiesto actualizados. Esta preferencia sustituye el anterior comportamiento sin reproducción automática.
@@ -130,33 +130,39 @@ Los estados anteriores se conservan en [el histórico](docs/pendientes-historico
 ## Vídeo: qué pasa cuando contactas
 
 - [x] Integrado en local junto al formulario de la home, con portada aportada, MP4 vertical optimizado, controles y carga bajo demanda. Se inicia al pulsar con sonido y se pausa fuera de pantalla; la presentación del equipo conserva su reproducción automática silenciada.
-- [ ] Revisar reproducción en móvil/escritorio y subir vídeo/portada, index, CSS, JS y manifiesto actualizados a Arsys.
+- [x] Subida de este vídeo y su integración a Arsys confirmada por el equipo; sustituye la tarea de publicación anterior.
 
 - Ajuste vigente del segundo vídeo: mismo comportamiento que la presentación, inicio automático silenciado al estar al menos un 50 % visible, pausa al salir o cambiar de pestaña y audio activable desde controles. Sustituye el inicio manual indicado anteriormente.
 
 ## Vídeo de Google Ads — 27 de noviembre
 
 - [x] Preparada integración local en `/campanas/google-ads.php`, después del alcance de gestión y antes de la propuesta: portada aportada, MP4 vertical optimizado, reproducción automática silenciada al aparecer y pausa fuera de pantalla. No se solicitan archivos de subtítulos inexistentes.
-- [ ] Revisar reproducción/sonido en móvil y escritorio, y subir vídeo, portada, plantillas/contenido de campañas, CSS y manifiesto a Arsys. Los vídeos de otros servicios siguen pendientes.
+- [x] Subida de este vídeo y su integración a Arsys confirmada por el equipo; sustituye la tarea de publicación anterior.
 
 ## Vídeo 4: Instagram y Facebook Ads — 27 de noviembre
 
 - [x] Integración preparada en local en `/campanas/meta-ads.php`, con portada aportada y MP4 vertical optimizado. Reproducción automática silenciada al aparecer, pausa al salir y sonido activable desde controles.
-- [ ] Revisar reproducción/sonido en móvil y escritorio y subir `img/videos/meta-ads.mp4`, `img/videos/meta-ads-portada.jpg`, `includes/campaign-content.php` y `includes/campaign-page.php` a Arsys. No se ha hecho commit ni publicación por esta incorporación.
+- [x] Subida de este vídeo y su integración a Arsys confirmada por el equipo; sustituye la tarea de publicación anterior.
 - Vídeo de diseño web aportado posteriormente; siguen pendientes los demás vídeos de servicios aún no aportados.
 
 ## Vídeo 5: Diseño web — 27 de noviembre
 
 - [x] Preparada integración en página pública `/diseno-web.php` y landing `/campanas/diseno-web.php`, con MP4 vertical optimizado y portada aportada. Mismo comportamiento que los otros: reproducción automática silenciada al aparecer y pausa al salir/cambiar de pestaña.
-- [ ] Revisar móvil/escritorio y subir vídeo/portada, contenido y plantillas compartidas, CSS generados y manifiesto a Arsys. Aún sin commit ni publicación de esta incorporación.
+- [x] Subida de este vídeo y su integración a Arsys confirmada por el equipo; sustituye la tarea de publicación anterior.
 - Los cinco vídeos iniciales ya se han aportado: presentación, proceso de contacto, Google Ads, Meta Ads y diseño web. Los vídeos de los demás servicios siguen pendientes.
 
 ## Estado vigente de publicación — última revisión
 
 - [x] Los cinco vídeos iniciales y sus integraciones están en GitHub. Último commit de vídeo de diseño web: `9957954`. No repetir grabación ni conversión de esos archivos.
-- [ ] Publicación y revisión en Arsys de las últimas incorporaciones audiovisuales sin confirmar. Subir siempre CSS/JS versionados y `includes/asset-manifest.php` juntos.
+- [x] Publicación de las cinco incorporaciones audiovisuales confirmada por el equipo. Subir siempre CSS/JS versionados y `includes/asset-manifest.php` juntos en futuros cambios.
 - [ ] Confirmar el botón flotante de WhatsApp en producción con el número **+34 640 869 847**.
 - [x] Sitemap regenerado y validado con 24 URL públicas; robots permite su rastreo y la lectura del noindex de las landings. Los vídeos no crean páginas públicas adicionales.
 - [ ] Subir `sitemap.xml` y `robots.txt` vigentes a Arsys. Si no se ha hecho todavía, solicitar en Search Console la indexación de `/chatgpt-ads.php` y `/blog/publicidad-chatgpt-antes-de-invertir.php`; se dieron instrucciones, pero no consta confirmación de estas solicitudes.
 
 Las notas cronológicas anteriores sobre reproducción manual o grabaciones pendientes quedan sustituidas por este estado: los cinco vídeos usan reproducción automática silenciada al aparecer, con controles nativos y pausa al salir.
+
+## Confirmaciones del equipo — cierre de publicación
+
+- [x] Los cinco vídeos iniciales están publicados en Arsys: presentación, proceso de contacto, Google Ads, Instagram/Facebook Ads y diseño web. No queda pendiente grabarlos, convertirlos, hacer commit ni publicarlos.
+- [x] Página `/campanas/gracias.php` y sus retoques probados por el equipo en producción. Revisión de la página de gracias cerrada por confirmación del equipo. No se atribuyen pruebas independientes adicionales.
+- Las casillas históricas de subida de estos cinco vídeos y prueba de gracias quedan sustituidas por estas confirmaciones. Solo se mantienen como tarea audiovisual futura los vídeos de servicios todavía no aportados; la publicación de estos cinco no confirma de forma independiente cada detalle de reproducción en todos los navegadores.
