@@ -6,7 +6,7 @@ $projectItems = array_filter($projects, static function ($project) use ($project
     return isset($projectDetails[$project['theme']]) && ($projectFilter === 'all' || in_array($projectFilter, $project['services'], true));
 });
 $projectEscape = static function ($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); };
-$projectServiceNames = ['web' => 'Web', 'social' => 'Redes'];
+$projectServiceNames = ['web' => 'Web', 'social' => 'Redes', 'branding' => 'Identidad de marca'];
 ?>
 <section id="proyectos" class="projects-section">
     <div class="container">

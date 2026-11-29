@@ -124,14 +124,17 @@ $caseCopy = [
             'alt' => 'Logo de Soto Carrocerías'],
     ],
     'cars' => [
+        'title' => 'Identidad de marca, web y redes de Soto Cars | Soto Digital',
+        'description' => 'Identidad de marca, web y redes para Soto Cars: una imagen coherente para presentar sus vehículos y facilitar el contacto.',
         'slug' => 'proyecto-soto-cars',
         'phrase' => 'Una nueva forma de conectar vehículos con sus futuros propietarios.',
-        'caseWork' => 'Web para nuestro negocio de venta de vehículos.',
+        'caseWork' => 'Identidad de marca, web y redes para Soto Cars.',
         'challenge' => [
             'Crear un escaparate digital para la comercialización de vehículos que transmitiera confianza, profesionalidad y transparencia desde el primer contacto.',
             'El objetivo era facilitar la consulta de vehículos y ofrecer una experiencia de navegación atractiva, adaptada a los nuevos hábitos de búsqueda y compra del sector de la automoción.',
         ],
         'workParagraphs' => [
+            'Creamos la identidad de marca de Soto Cars y la aplicamos a su presencia digital, para que la presentación de los vehículos y la comunicación del negocio compartieran una imagen coherente.',
             'Planteamos una experiencia web centrada en el producto, con una estética moderna, una estructura intuitiva y un especial protagonismo de la imagen de cada vehículo.',
             'Diseñamos una comunicación orientada a facilitar la consulta de información y reducir la distancia entre el interés del usuario y el contacto comercial.',
         ],
@@ -150,14 +153,17 @@ $caseCopy = [
             'alt' => 'Logo de Soto Cars'],
     ],
     'wash' => [
+        'title' => 'Identidad de marca, web y redes de Soto Wash | Soto Digital',
+        'description' => 'Identidad de marca, web y redes para Soto Wash: una imagen propia para comunicar sus servicios de lavado y detailing.',
         'slug' => 'proyecto-soto-wash',
         'phrase' => 'Una experiencia digital que refleja el cuidado de cada detalle.',
-        'caseWork' => 'Web y redes de nuestro servicio de lavado y detailing.',
+        'caseWork' => 'Identidad de marca, web y redes para Soto Wash.',
         'challenge' => [
             'Construir una presencia digital capaz de diferenciar a Soto Wash de los lavaderos convencionales, transmitiendo la calidad, exclusividad y atención al detalle de sus servicios de limpieza profesional de vehículos.',
             'El objetivo era trasladar esa experiencia premium al entorno digital y facilitar el acceso de los clientes a sus servicios.',
         ],
         'workParagraphs' => [
+            'Creamos la identidad de marca de Soto Wash y la trasladamos a la web y a su comunicación visual, conectando la imagen del negocio con el cuidado del automóvil.',
             'Diseñamos y desarrollamos una página web personalizada, con una estética cuidada, una presentación clara de sus servicios y acceso directo al sistema de reservas online.',
             'Desarrollamos una estrategia de comunicación visual a través de redes sociales, contenido audiovisual, diseño de material corporativo y acciones publicitarias orientadas a reforzar el reconocimiento de marca.',
         ],
@@ -175,14 +181,17 @@ $caseCopy = [
             'alt' => 'Logo de Soto Wash'],
     ],
     'events' => [
+        'title' => 'Identidad de marca, web y redes de Why Not | Soto Digital',
+        'description' => 'Identidad de marca, web y redes para Why Not: una imagen propia para presentar sus eventos y celebraciones.',
         'slug' => 'proyecto-why-not',
         'phrase' => 'Porque las experiencias inolvidables empiezan mucho antes del evento.',
-        'caseWork' => 'Web y redes para organización de eventos y celebraciones.',
+        'caseWork' => 'Identidad de marca, web y redes para Why Not.',
         'challenge' => [
             'Trasladar al entorno digital la creatividad, personalidad y capacidad de personalización de Why Not, una marca dedicada a transformar celebraciones en experiencias especiales.',
             'El desafío consistía en presentar una oferta de servicios muy visual y emocional, despertando la ilusión del cliente desde su primera visita.',
         ],
         'workParagraphs' => [
+            'Creamos la identidad de marca de Why Not y la aplicamos a su presentación digital y sus materiales visuales, para que la web y la comunicación compartieran una personalidad reconocible.',
             'Diseñamos una propuesta web personalizada, con una estética elegante, cercana e inspiradora, donde las imágenes y las experiencias adquieren un papel protagonista.',
             'Organizamos sus diferentes servicios —mesas dulces, decoración de eventos, plataforma 360, coche de novia y detalles personalizados— dentro de una experiencia de navegación coherente, atractiva y orientada al contacto.',
             'Complementamos la propuesta con el diseño de material comercial que refleja la personalidad y esencia de la marca.',
@@ -205,4 +214,33 @@ $caseCopy = [
 foreach ($caseCopy as $theme => $copy) {
     $details[$theme] = array_replace($details[$theme] ?? [], $copy);
 }
+$details['limpiezas-ahora'] = [
+    'slug' => 'proyecto-limpiezas-ahora',
+    'title' => 'Identidad de marca y web de Limpiezas Ahora | Soto Digital',
+    'description' => 'De una empresa que empezaba sin logo ni identidad a una marca con web propia. Descubre el proyecto de Limpiezas Ahora realizado por Soto Digital.',
+    'phrase' => 'De una idea que empezaba a una marca con identidad y web propias.',
+    'challenge' => [
+        'Limpiezas Ahora era una empresa que estaba naciendo desde cero. Todavía no tenía logotipo ni identidad de marca: necesitaba una imagen propia con la que darse a conocer y presentar sus servicios de limpieza.',
+        'El reto era construir una base coherente desde el principio, conectando la identidad visual con una web que ayudara a conocer el negocio y facilitara el contacto.'
+    ],
+    'caseWork' => 'Creamos el logotipo, la identidad visual y la página web de Limpiezas Ahora para acompañar el inicio del negocio.',
+    'workParagraphs' => [
+        'Creamos el logotipo y la identidad visual de Limpiezas Ahora. Los tonos azules y las formas redondeadas dan continuidad a la marca y a su presentación en la web.',
+        'Trasladamos esa identidad a una página con presentación del negocio, navegación por servicios, información sobre la empresa y vías de contacto. Así, imagen y contenido forman parte de una misma propuesta.'
+    ],
+    'result' => [
+        'Una empresa que comenzó sin logo ni identidad cuenta con una marca reconocible y una web publicada desde la que presentar su actividad.',
+        'El proyecto reúne identidad visual, servicios y contacto en un espacio propio, preparado para acompañar los primeros pasos del negocio.'
+    ],
+    'testimonialPending' => true,
+    'captures' => [
+        ['file' => 'limpiezas-ahora-identidad.webp', 'width' => 1680, 'height' => 1091,
+            'alt' => 'Composición de Limpiezas Ahora con su logotipo, tonos azules y presentación de servicios de limpieza',
+            'caption' => 'Identidad visual y composición utilizadas en la web de Limpiezas Ahora.'],
+        ['file' => 'limpiezas-ahora-imagen.webp', 'width' => 679, 'height' => 420,
+            'alt' => 'Imagen de servicios de limpieza con formas redondeadas utilizada en la web de Limpiezas Ahora',
+            'caption' => 'Detalle del recurso visual de la portada, integrado con las formas de la marca.'],
+    ],
+    'cover' => ['file' => 'limpiezas-ahora.png', 'width' => 213, 'height' => 90, 'alt' => 'Logo de Limpiezas Ahora'],
+];
 return $details;

@@ -1,6 +1,6 @@
 # Pendientes de Soto Digital
 
-Actualizado: **27 de noviembre de 2026**.
+Actualizado: **29 de noviembre de 2026**.
 
 Lista operativa vigente. Un push a GitHub no confirma la publicación en Arsys. No se dan por terminadas pruebas en producción sin evidencia o confirmación del equipo.
 
@@ -166,3 +166,13 @@ Las notas cronológicas anteriores sobre reproducción manual o grabaciones pend
 - [x] Los cinco vídeos iniciales están publicados en Arsys: presentación, proceso de contacto, Google Ads, Instagram/Facebook Ads y diseño web. No queda pendiente grabarlos, convertirlos, hacer commit ni publicarlos.
 - [x] Página `/campanas/gracias.php` y sus retoques probados por el equipo en producción. Revisión de la página de gracias cerrada por confirmación del equipo. No se atribuyen pruebas independientes adicionales.
 - Las casillas históricas de subida de estos cinco vídeos y prueba de gracias quedan sustituidas por estas confirmaciones. Solo se mantienen como tarea audiovisual futura los vídeos de servicios todavía no aportados; la publicación de estos cinco no confirma de forma independiente cada detalle de reproducción en todos los navegadores.
+
+## Limpiezas Ahora — 29 de noviembre de 2026
+
+- [x] Proyecto web incorporado en local al portfolio ampliado, sin aumentar las tres tarjetas iniciales de la home. Ficha `/proyecto-limpiezas-ahora.php`, enlace a la web y logo real.
+- [ ] Recibir testimonio autorizado de Limpiezas Ahora. El bloque de la ficha indica «Pendiente de recibir el testimonio del cliente»; no se publica una cita inventada ni cifras de resultados.
+- [x] Web accesible en la segunda revisión; logo real descargado y portada provisional sustituida. Ficha completada con estructura y contacto observados.
+- [x] Ficha ampliada con reto, identidad de marca, trabajo y resultado tangible, según el contexto del equipo. Galería con dos imágenes reales descargadas de la web del proyecto, sin presentarlas como capturas de pantalla.
+- [ ] Revisar y subir ficha, datos de proyectos, plantilla compartida, logo y galería a Arsys. Sitemap regenerado con 25 páginas públicas.
+
+- Limpiezas Ahora: segunda comprobación correcta (HTTP 200); logo real y descripción revisados. El testimonio sigue pendiente y no se publican métricas de resultados.

@@ -2,7 +2,7 @@
 $details = require __DIR__ . '/project-details.php';
 $projects = require __DIR__ . '/projects.php';
 $detail = $details[$projectTheme];
-$serviceNames = ['web' => 'Web', 'social' => 'Redes'];
+$serviceNames = ['web' => 'Web', 'social' => 'Redes', 'branding' => 'Identidad de marca'];
 $project = array_values(array_filter($projects, static function ($item) use ($projectTheme) { return $item['theme'] === $projectTheme; }))[0];
 $pageTitle = $detail['title'] ?? $project['name'] . ' | Proyectos | Soto Digital';
 $pageDescription = $detail['description'] ?? $detail['caseWork'];
@@ -66,6 +66,9 @@ include __DIR__ . '/header.php';
             <?php if (!empty($detail['testimonial'])): ?>
                 <h2>Testimonio</h2>
                 <blockquote><p><?= $escape($detail['testimonial']) ?></p></blockquote>
+            <?php elseif (!empty($detail['testimonialPending'])): ?>
+                <h2>Testimonio</h2>
+                <p>Pendiente de recibir el testimonio del cliente.</p>
             <?php elseif (soto_show_pending() && in_array($projectTheme, ['refinish', 'kebab'], true)): ?>
                 <h2>Testimonio</h2>
                 <p>[PENDIENTE: testimonio del cliente]</p>
@@ -82,7 +85,7 @@ include __DIR__ . '/header.php';
                         </figure>
                     <?php endforeach; ?>
                 </div>
-            <?php elseif (soto_show_pending()): ?>
+            <?php elseif (soto_show_pending() && ($detail['showCapturePlaceholder'] ?? true)): ?>
                 <h2>El proyecto en imágenes</h2>
                 <div class="case-capture">[PENDIENTE: captura]</div>
             <?php endif; ?>

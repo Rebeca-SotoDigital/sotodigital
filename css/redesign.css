@@ -121,6 +121,7 @@ body{padding-top:94px}section{padding:96px 0;scroll-margin-top:100px}.container{
 .project-theme-cars { --project-logo-bg: #202d4d; }
 .project-theme-wash { --project-logo-bg: #1176a3; }
 .project-theme-events { --project-logo-bg: #693970; }
+.project-theme-limpiezas-ahora { --project-logo-bg: #1c40bf; }
 .project-body { display: flex; flex-direction: column; flex: 1; padding: 25px; }
 .project-card h3 { font-size: 1.65rem; line-height: 1.2; margin: 0 0 9px; color: #112c3b; }
 .project-card .case-link { margin-top: auto; }
