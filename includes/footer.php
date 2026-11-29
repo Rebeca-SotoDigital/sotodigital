@@ -10,7 +10,7 @@
                     <a href="https://instagram.com/sotodigital" aria-label="Instagram de Soto Digital" target="_blank" rel="noopener noreferrer">
                         <i class="icon icon-instagram" aria-hidden="true"></i>
                     </a>
-                    <a href="mailto:rebeca@soto-digital.com" aria-label="Escríbenos por email"><i class="icon icon-envelope" aria-hidden="true"></i></a>
+                    <a href="mailto:info@soto-digital.com" aria-label="Escríbenos por email"><i class="icon icon-envelope" aria-hidden="true"></i></a>
                 </div>
             </div>
 
