@@ -101,6 +101,12 @@ include __DIR__ . '/header.php';
             'Rebeca explica la publicidad en ChatGPT',
             'Ver el vídeo de ChatGPT Ads',
         ],
+        'seo-sem' => [
+            'SEO o SEM, ¿cuál necesita tu negocio?',
+            'Rebeca explica la diferencia entre el posicionamiento orgánico y los anuncios en buscadores, y cuándo puede interesarte cada opción.',
+            'Rebeca explica las diferencias entre SEO y SEM',
+            'Ver el vídeo de SEO y SEM',
+        ],
     ][$service['slug']] ?? null;
     $explainerPath = '/img/videos/'.$service['slug'];
     if ($explainer && is_file(__DIR__.'/..'.$explainerPath.'.mp4')): ?>
