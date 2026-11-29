@@ -107,6 +107,12 @@ include __DIR__ . '/header.php';
             'Rebeca explica las diferencias entre SEO y SEM',
             'Ver el vídeo de SEO y SEM',
         ],
+        'redes-sociales' => [
+            'Gestión de redes sociales, explicada por Rebeca.',
+            'Cómo organizamos la estrategia, la creación de contenidos y la gestión de tus perfiles.',
+            'Rebeca explica cómo gestionamos las redes sociales en Soto Digital',
+            'Ver el vídeo de redes sociales',
+        ],
     ][$service['slug']] ?? null;
     $explainerPath = '/img/videos/'.$service['slug'];
     if ($explainer && is_file(__DIR__.'/..'.$explainerPath.'.mp4')): ?>
