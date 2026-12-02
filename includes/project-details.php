@@ -54,6 +54,7 @@ $caseCopy = [
         'slug' => 'proyecto-tecnirefinish',
         'phrase' => 'Una web a la altura de su catálogo.',
         'caseWork' => 'Web corporativa que presenta sus soluciones profesionales.',
+        'testimonial' => 'Encantados con nuestra página realizada por Soto digital. Profesional, clara y directa desde nuestra idea inicial',
         'workParagraphs' => [
             'Diseñamos y desarrollamos una página web corporativa personalizada, con una estética profesional, una estructura intuitiva y una comunicación alineada con su actividad.',
             'Un proyecto enfocado en facilitar la navegación, dar protagonismo a sus productos y servicios y acercar la empresa a sus potenciales clientes.',
