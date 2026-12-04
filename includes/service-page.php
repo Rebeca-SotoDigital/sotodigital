@@ -113,6 +113,12 @@ include __DIR__ . '/header.php';
             'Rebeca explica cómo gestionamos las redes sociales en Soto Digital',
             'Ver el vídeo de redes sociales',
         ],
+        'branding' => [
+            'Tu marca habla antes que tú.',
+            'Descubre cómo trabajamos el branding y la identidad visual de tu negocio.',
+            'El equipo de Soto Digital explica el branding y la identidad visual',
+            'Ver el vídeo de branding e identidad de marca',
+        ],
     ][$service['slug']] ?? null;
     $explainerPath = '/img/videos/'.$service['slug'];
     if ($explainer && is_file(__DIR__.'/..'.$explainerPath.'.mp4')): ?>
