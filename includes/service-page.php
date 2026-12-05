@@ -119,6 +119,12 @@ include __DIR__ . '/header.php';
             'El equipo de Soto Digital explica el branding y la identidad visual',
             'Ver el vídeo de branding e identidad de marca',
         ],
+        'email-marketing' => [
+            'Email marketing para conectar con tus clientes.',
+            'Descubre cómo planteamos campañas de email y automatizaciones para tu negocio.',
+            'El equipo de Soto Digital explica el email marketing',
+            'Ver el vídeo de email marketing',
+        ],
     ][$service['slug']] ?? null;
     $explainerPath = '/img/videos/'.$service['slug'];
     if ($explainer && is_file(__DIR__.'/..'.$explainerPath.'.mp4')): ?>
