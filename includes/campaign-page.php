@@ -29,7 +29,7 @@ include __DIR__ . '/header.php';
 ?>
 <main id="contenido">
 <section class="campaign-hero"><div class="container campaign-split">
- <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $campaignHeading ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
+ <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $campaignHeading ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><?php if ($slug === 'pantalla-led'): ?> <a class="text-link" href="#packs">Ver packs previstos</a><?php endif; ?><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
  <ul class="campaign-benefits"><?php foreach ($service[3] as $benefit): ?><li><?= $escape($benefit) ?></li><?php endforeach; ?></ul>
  <p class="campaign-response">Sin compromiso de contratación.</p>
  </div>
@@ -37,7 +37,7 @@ include __DIR__ . '/header.php';
 </div></section>
 <?php if ($slug === 'pantalla-led'): ?><div class="campaign-strip"><div class="container">Tu objetivo marca el plan. <span>Tu negocio · Tus clientes · Los canales adecuados</span></div></div><?php endif; ?>
 <?php if ($serviceDetails): ?>
-<section id="servicio"><div class="container"><div class="section-heading"><div><span class="section-subtitle">QUÉ VAMOS A TRABAJAR</span><h2><?= $escape($serviceDetails['heading']) ?></h2></div><p><?= $escape($serviceDetails['intro']) ?></p></div><div class="campaign-case-grid"><?php foreach ($serviceDetails['items'] as $item): ?><article class="campaign-case"><h3><?= $escape($item['title']) ?></h3><p><?= $escape($item['text']) ?></p></article><?php endforeach; ?></div></div></section>
+<section id="<?= $slug === 'pantalla-led' ? 'packs' : 'servicio' ?>"><div class="container"><div class="section-heading"><div><span class="section-subtitle">QUÉ VAMOS A TRABAJAR</span><h2><?= $escape($serviceDetails['heading']) ?></h2></div><p><?= $escape($serviceDetails['intro']) ?></p></div><div class="campaign-case-grid"><?php foreach ($serviceDetails['items'] as $item): ?><article class="campaign-case"><h3><?= $escape($item['title']) ?></h3><p><?= $escape($item['text']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
 <?php $video = $content['videos'][$slug] ?? ''; if ($video && preg_match('~\Aimg/videos/[a-zA-Z0-9_-]+\.mp4\z~', $video) && is_file(__DIR__ . '/../' . $video)):
  $videoPoster = substr($video, 0, -4).'-portada.jpg';
