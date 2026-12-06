@@ -79,26 +79,6 @@ include __DIR__ . '/header.php';
 <?php $testimonials = array_filter($content['testimonials'] ?? [], static function ($item) use ($slug) { return ($item['approved'] ?? false) === true && in_array($slug, $item['services'] ?? [], true); }); if ($testimonials): ?>
 <section><div class="container"><span class="section-subtitle">EN PALABRAS DE NUESTROS CLIENTES</span><h2>Su experiencia,<br>contada por ellos.</h2><div class="campaign-case-grid"><?php foreach ($testimonials as $item): ?><figure class="campaign-case"><blockquote><p>«<?= $escape($item['quote']) ?>»</p></blockquote><figcaption><?= $escape($item['author']) ?> · <?= $escape($item['company']) ?></figcaption></figure><?php endforeach; ?></div></div></section>
 <?php endif; ?>
-<?php if ($slug === 'pantalla-led'):
- $projects = (static function () { return require __DIR__.'/project-details.php'; })();
- $references = ['refinish' => 'TecniRefinish', 'limpiezas-ahora' => 'Limpiezas Ahora'];
-?>
-<section class="bg-soft"><div class="container">
- <h2>Proyectos de Soto Digital</h2>
- <div class="campaign-case-grid">
- <?php foreach ($references as $projectKey => $projectName): $project = $projects[$projectKey]; ?>
-  <article class="campaign-case">
-   <h3><?= $escape($projectName) ?></h3>
-   <p><?= $escape($project['caseWork']) ?></p>
-   <?php if (!empty($project['testimonial'])): ?>
-   <blockquote><p>«<?= $escape($project['testimonial']) ?>»</p></blockquote>
-   <?php endif; ?>
-   <a class="text-link" href="/<?= $escape($project['slug']) ?>.php">Ver proyecto de <?= $escape($projectName) ?></a>
-  </article>
- <?php endforeach; ?>
- </div>
-</div></section>
-<?php endif; ?>
 <?php include __DIR__.'/team-section.php'; ?>
 <section class="faq-section"><div class="container faq-layout"><div><span class="section-subtitle">ANTES DE EMPEZAR</span><h2>Las preguntas<br>que importan.</h2></div><div class="faq-list">
 <?php if ($serviceDetails): foreach ($serviceDetails['faqs'] as $faq): ?><details><summary><?= $escape($faq['question']) ?><span aria-hidden="true">+</span></summary><p><?= $escape($faq['answer']) ?></p></details><?php endforeach; else: ?>
