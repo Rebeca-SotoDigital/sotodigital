@@ -118,6 +118,7 @@ try {
             $salidas['oportunidades_configuracion'] = 'invalida';
         }
 
+        $ultimaOportunidad = null;
         if ($checks['fuera_de_la_web'] && $queues['leads']) {
             $latest = null;
             foreach (new DirectoryIterator($resolved . '/leads') as $file) {
@@ -139,9 +140,11 @@ try {
                     $dbPath = $resolved . '/leads/brevo-opportunities.sqlite';
                     if (is_file($dbPath)) {
                         $db = new PDO('sqlite:' . $dbPath, null, null, [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
-                        $query = $db->prepare('SELECT state FROM opportunities WHERE request_id=?');
+                        $query = $db->prepare('SELECT state, deal_id FROM opportunities WHERE request_id=?');
                         $query->execute([$latest['id']]);
-                        $dealState = $query->fetchColumn() ?: null;
+                        $deal = $query->fetch(PDO::FETCH_ASSOC);
+                        $dealState = $deal['state'] ?? null;
+                        $ultimaOportunidad = $deal['deal_id'] ?? null;
                     }
                 } catch (Throwable $e) {
                     $dealState = 'lectura_no_disponible';
@@ -151,8 +154,18 @@ try {
                     'desde_corte_correo' => $cutoff !== false && $latest['created'] >= $cutoff,
                     'desde_corte_oportunidad' => $deals !== null && $latest['created'] >= $deals['cutoff']->getTimestamp(),
                     'estado_correo' => $notice['fase'] ?? null,
+                    'estado_correo_equipo' => $notice['aviso'] ?? null,
+                    'estado_correo_cliente' => $notice['cliente'] ?? null,
                     'estado_oportunidad' => $dealState,
                 ];
+            }
+        }
+        if (($_GET['brevo'] ?? '') === '1') {
+            try {
+                require_once __DIR__ . '/brevo-client.php';
+                $salidas['consulta_brevo'] = sotoBrevoDiagnosticar((string)($config['brevo_api_key'] ?? ''), $ultimaOportunidad);
+            } catch (Throwable $e) {
+                $salidas['consulta_brevo'] = ['estado' => 'lectura_no_disponible'];
             }
         }
 
@@ -213,6 +226,15 @@ try {
         procesarOportunidadWhatsApp();
     } catch (Throwable $e) {
         error_log('{"integration":"brevo_opportunities","operation":"whatsapp_processing_pending"}');
+    }
+
+    if (($config['brevo_enabled'] ?? false) === true) {
+        try {
+            require_once __DIR__ . '/lead-notifier.php';
+            sotoSincronizarUnLead($config);
+        } catch (Throwable $e) {
+            error_log('SOTO_BREVO_RUN_ERROR: ' . get_class($e));
+        }
     }
 
     // Sin nombres, teléfonos ni mensajes

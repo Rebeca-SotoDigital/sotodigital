@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+function normalizarTelefonoLead(string $raw): string
+{
+    $telefono = preg_replace('/[\s().-]+/u', '', $raw);
+    if (str_starts_with($telefono, '00')) $telefono = '+' . substr($telefono, 2);
+    if (preg_match('/^[6-9][0-9]{8}$/D', $telefono)) $telefono = '+34' . $telefono;
+    return preg_match('/^\+[1-9][0-9]{7,14}$/D', $telefono) ? $telefono : '';
+}
+
 /**
  * Validador de oportunidades comerciales.
  * No guarda archivos ni realiza llamadas externas.
@@ -8,7 +16,8 @@ declare(strict_types=1);
 function validarLeadExtraido(
     array $datos,
     bool $solicitudConfirmada = false,
-    bool $permisoVerificado = false
+    bool $permisoVerificado = false,
+    bool $requiereTelefono = false
 ): array {
     $errores = [];
 
@@ -38,6 +47,9 @@ function validarLeadExtraido(
 
     if ($necesidad === '' || mb_strlen($necesidad) > 2000) {
         $errores[] = 'Necesidad comercial incompleta';
+    }
+    if ($requiereTelefono && normalizarTelefonoLead((string)($datos['telefono_contacto'] ?? '')) === '') {
+        $errores[] = 'Falta un teléfono de contacto válido';
     }
 
     if (!$solicitudConfirmada) {

@@ -27,7 +27,7 @@ function sotoEstadoNotificacion(string $path, array $estado): void
 }
 
 /** Procesa como máximo un nuevo lead confirmado, sin tocar la cola de WhatsApp. */
-function sotoSincronizarUnLead(array $config, ?callable $contacto = null, ?callable $aviso = null): string
+function sotoSincronizarUnLead(array $config, ?callable $contacto = null, ?callable $aviso = null, ?callable $confirmacion = null): string
 {
     foreach (['brevo_api_key', 'brevo_sender_email', 'lead_notification_email'] as $campo) {
         if (!is_string($config[$campo] ?? null) || trim($config[$campo]) === '') {
@@ -80,32 +80,57 @@ function sotoSincronizarUnLead(array $config, ?callable $contacto = null, ?calla
                 continue;
             }
             $fase = $estado['fase'] ?? 'nuevo';
-            if (in_array($fase, ['completado', 'contacto_revision', 'email_revision', 'email_enviando'], true)) { continue; }
-            if ($fase === 'nuevo') {
-                sotoEstadoNotificacion($path, ['fase' => 'contacto_revision']);
+            $estado += [
+                'contacto' => in_array($fase, ['nuevo', 'contacto_revision'], true) ? 'pendiente' : 'ok',
+                'aviso' => match ($fase) {
+                    'completado' => 'enviado', 'email_revision' => 'revision', 'email_enviando' => 'enviando', default => 'pendiente',
+                },
+                'cliente' => ($lead['enviar_confirmacion_cliente'] ?? false) === true ? 'pendiente' : 'omitido',
+            ];
+            $contactoPendiente = $estado['contacto'] === 'pendiente' && ($estado['contacto_reintentar'] ?? 0) <= time();
+            if (!$contactoPendiente && $estado['aviso'] !== 'pendiente' && $estado['cliente'] !== 'pendiente') continue;
+
+            if ($contactoPendiente) {
+                // The upsert reconciles by identity before creating, so retrying the contact is safe.
+                $estado['contacto_reintentar'] = time() + 300;
+                $estado['fase'] = 'contacto_revision';
+                sotoEstadoNotificacion($path, $estado);
                 try {
-                    ($contacto ?? 'sotoBrevoGuardarContacto')($config, $lead);
+                    $contactoId = ($contacto ?? 'sotoBrevoGuardarContacto')($config, $lead);
+                    if (is_int($contactoId) && $contactoId > 0) $estado['brevo_contact_id'] = $contactoId;
+                    $estado['contacto'] = 'ok';
+                    $estado['fase'] = 'contacto_ok';
                 } catch (Throwable $e) {
                     error_log('SOTO_BREVO_CONTACT_ERROR: ' . get_class($e));
-                    return 'contacto_revision';
                 }
-                sotoEstadoNotificacion($path, ['fase' => 'contacto_ok']);
-                $fase = 'contacto_ok';
+                sotoEstadoNotificacion($path, $estado);
             }
-            if ($fase === 'contacto_ok') {
-                // Estado previo: si el proceso cae durante la API de email,
-                // un segundo disparo NO reenvía el aviso automáticamente.
-                sotoEstadoNotificacion($path, ['fase' => 'email_enviando']);
+
+            $lead['brevo_contact_id'] = $estado['brevo_contact_id'] ?? null;
+            foreach (['aviso' => ['admin_sent', $aviso], 'cliente' => ['confirmation_sent', $confirmacion]] as $campo => [$tipo, $enviar]) {
+                if ($estado[$campo] !== 'pendiente') continue;
+                // Each recipient has independent, durable delivery state.
+                $estado[$campo] = 'enviando';
+                $estado['fase'] = 'email_enviando';
+                sotoEstadoNotificacion($path, $estado);
                 try {
-                    $messageId = ($aviso ?? 'sotoBrevoAvisarLead')($config, $lead);
+                    $messageId = $enviar ? $enviar($config, $lead) : sotoBrevoEnviarCorreoLead($config, $lead, $tipo);
+                    $estado[$campo] = 'enviado';
+                    $estado[$campo . '_message_id'] = (string)$messageId;
                 } catch (Throwable $e) {
-                    sotoEstadoNotificacion($path, ['fase' => 'email_revision']);
+                    $estado[$campo] = 'revision';
                     error_log('SOTO_BREVO_EMAIL_ERROR: ' . get_class($e));
-                    return 'email_revision';
                 }
-                sotoEstadoNotificacion($path, ['fase' => 'completado', 'message_id' => (string) $messageId]);
-                return 'completado';
+                sotoEstadoNotificacion($path, $estado);
             }
+            $estado['fase'] = match (true) {
+                in_array($estado['aviso'], ['enviando', 'revision'], true),
+                in_array($estado['cliente'], ['enviando', 'revision'], true) => 'email_revision',
+                $estado['contacto'] !== 'ok' => 'contacto_revision',
+                default => 'completado',
+            };
+            sotoEstadoNotificacion($path, $estado);
+            return $estado['fase'];
         }
         return $hayEstadoCorrupto ? 'revision' : 'sin_pendientes';
     } finally {

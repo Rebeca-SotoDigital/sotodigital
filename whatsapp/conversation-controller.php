@@ -124,6 +124,13 @@ function preguntaPendienteSolicitud(array &$state, array $recientes = []): ?arra
             'email' => '¿A qué correo podemos enviarte la propuesta?',
         ];
     }
+    $contacto = ['nombre' => $contacto['nombre'], 'apellidos' => '¿Cuáles son tus apellidos? Si prefieres omitirlos, puedes decir «sin apellidos».'] + $contacto;
+    $contacto['telefono_contacto'] = '¿Cuál es tu número de teléfono de contacto? Si es de fuera de España, incluye el prefijo internacional.';
+    if (!empty($state['valoracion_guiada'])) {
+        $diagnostico['negocio'] = isset($datos['nombre']) ? '¿Cómo se llama tu negocio?'
+            : 'Para preparar la valoración y responderte por correo, ¿me dices tu nombre y el de tu negocio?';
+        $contacto['nombre'] = '¿Cuál es tu nombre para preparar la valoración?';
+    }
     $faltantes = array_diff_key($diagnostico, $datos);
     if (!$faltantes) $faltantes = array_slice(array_diff_key($contacto, $datos), 0, 1, true);
     if (!$faltantes) {
@@ -147,6 +154,8 @@ function preguntaPendienteSolicitud(array &$state, array $recientes = []): ?arra
         'necesidad' => '¿Qué dificultad te gustaría que resolviéramos primero?',
         'nombre' => 'Empecemos por tu nombre. ¿Cómo te llamas?',
         'email' => '¿Qué dirección de correo prefieres que usemos para responderte?',
+        'apellidos' => '¿Qué apellidos quieres que figuren en la solicitud?',
+        'telefono_contacto' => '¿A qué teléfono puede llamarte el equipo para continuar esta solicitud?',
     ];
     foreach ($faltantes as $campo => $pregunta) {
         $alternativa = $alternativas[$campo];
@@ -232,6 +241,7 @@ function validarDatosTurnoSoto(array $analisis, array $limites): array
         $valor = $analisis[$campo] ?? '';
         if ($valor === '') continue;
         $valor = trim(preg_replace('/[\s\p{C}]+/u', ' ', $valor));
+        if ($campo === 'telefono_contacto') $valor = normalizarTelefonoLead($valor);
         $valido = $valor !== '' && strlen($valor) <= $limite && match ($campo) {
             'email' => filter_var($valor, FILTER_VALIDATE_EMAIL) !== false,
             'telefono_contacto' => preg_match('/^\+[1-9][0-9]{7,14}$/D', $valor) === 1,
@@ -286,11 +296,33 @@ function avanzarSolicitudComercial(
     $contactoEquipo = $activo && !empty($state['contacto_equipo']);
     $campoPreguntado = $state['campo_preguntado'] ?? '';
     $asesoramiento = preg_match('/^(?:quiero|necesito|busco) (?:asesoramiento|asesor[ií]a)[.!?]*$/iu', $texto) === 1;
+    $diagnostico = $state['diagnostico_informativo'] ?? [];
+    $datosPrevios = ($diagnostico['actualizada_en'] ?? 0) > time() - SOTO_LEAD_TTL ? $diagnostico['datos'] : [];
+    $ultimaRespuesta = '';
+    if (!$activo) {
+        foreach (array_reverse($historial) as $turno) {
+            if (($turno['role'] ?? '') === 'assistant') {
+                $ultimaRespuesta = $turno['content'];
+                break;
+            }
+        }
+    }
+    $oferta = $state['oferta_valoracion'] ?? [];
+    $ofertaAnterior = !$activo && isset($datosPrevios['objetivo']) && ($oferta['enviada_en'] ?? 0) > time() - SOTO_LEAD_TTL &&
+        ($fechaMeta === null || $fechaMeta >= $oferta['enviada_en']) &&
+        ($oferta['respuesta_hash'] ?? '') === hash('sha256', $ultimaRespuesta);
+    $aceptaValoracion = $ofertaAnterior &&
+        preg_match('/^(?:s[ií](?:,? (?:por favor|me interesa|adelante))?|me interesa(?: la valoraci[oó]n)?|adelante)[.!]*$/iu', $texto);
+    if ($ofertaAnterior && preg_match('/^(?:no(?:,? gracias)?|prefiero seguir por aqu[ií])[.!]*$/iu', $texto)) {
+        unset($state['oferta_valoracion']);
+        $state['contacto_rechazado_en'] = time();
+        return respuestaSolicitud('respuesta_informativa', 'De acuerdo. Si te interesa alguna de las ideas, podemos comentarla por aquí.');
+    }
     if ($contactoEquipo && ($state['datos']['necesidad'] ?? '') === 'Orientación a partir de la consulta de WhatsApp.') {
         unset($state['datos']['necesidad']);
     }
     if ($contactoEquipo && (preg_match('/^(?:no,? gracias|cancelar|prefiero seguir por aqu[ií]|sigamos por aqu[ií])[.!]?$/iu', $texto) ||
-        (($pendiente || in_array($campoPreguntado, ['nombre', 'email'], true)) && preg_match('/^no[.!]?$/iu', $texto)))) {
+        (($pendiente || in_array($campoPreguntado, ['nombre', 'apellidos', 'email', 'telefono_contacto'], true)) && preg_match('/^no[.!]?$/iu', $texto)))) {
         $state = [
             'fase' => 'cancelado', 'contacto_rechazado_en' => time(),
             'orientacion_ventas' => $state['orientacion_ventas'] ?? [],
@@ -298,11 +330,14 @@ function avanzarSolicitudComercial(
         return respuestaSolicitud('cancelado', 'De acuerdo, seguimos por aquí.');
     }
     $confirmacion = tipoConfirmacionLead($texto);
+    $continuaOrientacion = !$activo && $confirmacion === 'afirmacion' &&
+        ($state['orientacion_conversacional_en'] ?? 0) > time() - SOTO_LEAD_TTL &&
+        ($fase !== 'registrado' || !empty($state['turno_intermedio']));
     if ($fase === 'captando' && $campoPreguntado === 'sitio_web' &&
         preg_match('/^(?:sí|si|tengo)[.!]?$/iu', $texto)) {
         return respuestaSolicitud('incompleto', '¿Cuál es la dirección de tu web?');
     }
-    if ($confirmacion !== null) {
+    if ($confirmacion !== null && !$aceptaValoracion && !$continuaOrientacion) {
         if ($contactoEquipo && !$pendiente && ($pregunta = preguntaPendienteSolicitud($state))) return $pregunta;
         if (!$activo && ($state['orientacion_ventas']['pregunta'] ?? '') === 'compra') {
             $orientacion = orientarVentasSoto($state, $texto, $historial, []);
@@ -317,6 +352,7 @@ function avanzarSolicitudComercial(
             if ($evidencia !== null) {
                 $state['fase'] = 'confirmando';
                 $state['evidencia'] = $evidencia;
+                $state['confirmacion_cliente'] = true;
                 return respuestaSolicitud('confirmando', '');
             }
             $state['turno_intermedio'] = true;
@@ -335,7 +371,7 @@ function avanzarSolicitudComercial(
     }
 
     $comando = mb_strtolower($texto);
-    $correccion = preg_match('/^corregir (nombre|negocio|email|necesidad|ubicaci[oó]n):\s*(.+)$/ui', $texto, $partes);
+    $correccion = preg_match('/^corregir (nombre|apellidos|negocio|email|necesidad|ubicaci[oó]n|tel[eé]fono):\s*(.+)$/ui', $texto, $partes);
     $cancelacion = preg_match('/^(?:cancelar propuesta|cancela (?:mi|la) (?:propuesta|solicitud)|(?:quiero|prefiero) cancelar(?: (?:mi|la) (?:propuesta|solicitud))?)[.!]?$/u', $comando);
     $solicitar = $comando === 'solicitar propuesta';
     $reenviar = preg_match('/^(?:puedes |me puedes )?(?:reenviar|mostrar|revisar|ver|envíame|reenvíame) (?:de nuevo )?(?:el|mi) resumen[?.!]*$/u', $comando);
@@ -352,16 +388,21 @@ function avanzarSolicitudComercial(
     }
 
     $sinWeb = preg_match('/^(?:(?:no[\s,]+)?no tengo (?:una )?(?:p[aá]gina )?web|sin web)[.!?]*$/iu', $texto);
-    if ($correccion || $cancelacion || $solicitar) {
+    if ($aceptaValoracion) {
+        $analisis = ['intencion' => 'propuesta'];
+    } elseif ($correccion || $cancelacion || $solicitar) {
         $analisis = ['intencion' => $correccion ? 'corregir' : ($cancelacion ? 'cancelar' : 'propuesta')];
         if ($correccion) {
-            $campo = str_replace('ó', 'o', mb_strtolower($partes[1]));
+            $campo = strtr(mb_strtolower($partes[1]), ['ó' => 'o', 'é' => 'e']);
+            if ($campo === 'telefono') $campo = 'telefono_contacto';
             $analisis[$campo] = trim($partes[2]);
         }
-    } elseif ($asesoramiento && !$activo) {
-        $analisis = ['intencion' => 'propuesta', 'servicio' => 'Necesita orientación'];
-    } elseif ($sinWeb || ($fase === 'captando' && $campoPreguntado === 'sitio_web' &&
-        preg_match('/^(?:no|a[uú]n no)[.!]?$/iu', $texto))) {
+    } elseif ($fase === 'captando' && $campoPreguntado === 'telefono_contacto' && preg_match('/^\+?[0-9\s().-]+$/D', $texto)) {
+        $analisis = ['intencion' => 'datos', 'telefono_contacto' => $texto];
+    } elseif ($fase === 'captando' && $campoPreguntado === 'apellidos' && preg_match('/^(?:sin apellidos|no tengo apellidos)[.!]?$/iu', $texto)) {
+        $analisis = ['intencion' => 'datos', 'apellidos' => 'Sin apellidos'];
+    } elseif ($fase === 'captando' && ($sinWeb || ($campoPreguntado === 'sitio_web' &&
+        preg_match('/^(?:no|a[uú]n no)[.!]?$/iu', $texto)))) {
         $analisis = ['intencion' => 'datos', 'sitio_web' => 'Sin web'];
     } elseif ($fase === 'captando' && $campoPreguntado === 'sitio_web' &&
         preg_match('~^(?:https?://)?[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:/\S*)?$~iD', $texto)) {
@@ -370,14 +411,30 @@ function avanzarSolicitudComercial(
         $analisis = ['intencion' => 'datos', 'negocio' => 'Sin nombre'];
     } else {
         $analisis = extraerLead(
-            [...array_slice($historial, -4), ['role' => 'user', 'content' => $texto]],
+            [...$historial, ['role' => 'user', 'content' => $texto]],
             $transporteClaude,
-            $activo ? $state['datos'] : []
+            $activo ? $state['datos'] : $datosPrevios,
+            !$activo
         );
+    }
+    if (!$activo) {
+        if ($sinWeb || (preg_match('/^no(?:[\s,]+no)?(?: (?:tiene|tengo|tenemos))?[.!]?$/iu', $texto) &&
+            preg_match('/presencia (?:online|digital)|(?:tienes?|dispone) [^?.]*\bweb\b/iu', $ultimaRespuesta))) {
+            $analisis['sitio_web'] = 'Sin web';
+        }
+        if (preg_match('/^(?:ambos|ambas|las dos(?: cosas)?|los dos)[.!]?$/iu', $texto) &&
+            preg_match('/\btienda f[ií]sica\b/iu', $ultimaRespuesta) && preg_match('/\b(?:internet|online|en l[ií]nea)\b/iu', $ultimaRespuesta)) {
+            $analisis['objetivo'] = 'Atraer clientes a la tienda y vender por internet';
+        }
+        if ($asesoramiento) {
+            // Una petición de orientación empieza el diagnóstico cuando hay respuesta conversacional.
+            $analisis['intencion'] = empty($analisis['respuesta_conversacional']) ? 'propuesta' : 'informacion';
+            $analisis['servicio'] = 'Necesita orientación';
+        }
     }
     $intencion = $analisis['intencion'];
     $limitesDiagnostico = ['negocio' => 200, 'necesidad' => 2000] + camposContextoLead();
-    $limites = ['nombre' => 160, 'email' => 254, 'telefono_contacto' => 16] + $limitesDiagnostico;
+    $limites = ['nombre' => 160, 'apellidos' => 160, 'email' => 254, 'telefono_contacto' => 16] + $limitesDiagnostico;
     $pideAyuda = $quiereVender = false;
     if ($fase === 'captando' && in_array($intencion, ['informacion', 'datos', 'propuesta'], true)) {
         $pideAyuda = preg_match('/\b(?:necesito|quiero|busco)\s+(?:ayuda|orientaci[oó]n|asesoramiento|asesor[ií]a|que me (?:digas|orientes|asesores|ayudes))\b/iu', $texto) === 1;
@@ -412,10 +469,12 @@ function avanzarSolicitudComercial(
         return respuestaSolicitud('cancelado', 'He cancelado esta solicitud.');
     }
     if (!$activo && $intencion === 'propuesta') {
-        $contexto = $state['diagnostico_informativo'] ?? [];
-        $datosPrevios = ($contexto['actualizada_en'] ?? 0) > time() - SOTO_LEAD_TTL ? $contexto['datos'] : [];
+        if ($aceptaValoracion) {
+            $datosPrevios['servicio'] ??= 'Necesita orientación';
+            $datosPrevios['necesidad'] ??= $datosPrevios['objetivo'];
+        }
         $state = ['fase' => 'captando', 'creado_en' => time(), 'iniciado_meta_en' => $fechaMeta,
-            'datos' => $datosPrevios, 'contacto_equipo' => $asesoramiento];
+            'datos' => $datosPrevios, 'contacto_equipo' => $asesoramiento, 'valoracion_guiada' => $aceptaValoracion];
         $activo = true;
     }
     if (!$activo || !in_array($intencion, ['propuesta', 'datos', 'corregir'], true)) {
@@ -425,11 +484,31 @@ function avanzarSolicitudComercial(
         if (!$activo && in_array($intencion, ['informacion', 'datos'], true)) {
             [$diagnostico] = validarDatosTurnoSoto($analisis, $limitesDiagnostico);
             if ($diagnostico) {
-                $anterior = $state['diagnostico_informativo'] ?? [];
-                if (($anterior['actualizada_en'] ?? 0) > time() - SOTO_LEAD_TTL) {
-                    $diagnostico = acumularUbicacionSoto($diagnostico, $anterior['datos']) + $anterior['datos'];
+                $datosPrevios = acumularUbicacionSoto($diagnostico, $datosPrevios) + $datosPrevios;
+                $state['diagnostico_informativo'] = ['datos' => $datosPrevios, 'actualizada_en' => time()];
+            }
+            if (!empty($analisis['respuesta_conversacional'])) {
+                $respuesta = $analisis['respuesta_conversacional'];
+                unset($state['oferta_valoracion']);
+                if (!empty($analisis['ofrece_valoracion']) &&
+                    ($state['contacto_rechazado_en'] ?? 0) <= time() - SOTO_LEAD_TTL) {
+                    $preguntas = [
+                        'actividad' => '¿A qué se dedica tu negocio?',
+                        'ubicacion' => '¿En qué ciudad o zona trabajas?',
+                        'sitio_web' => '¿Tu negocio tiene presencia online, por ejemplo una web o redes sociales?',
+                        'objetivo' => '¿Qué te gustaría conseguir primero para tu negocio?',
+                    ];
+                    $faltantes = array_diff_key($preguntas, $datosPrevios);
+                    if ($faltantes) {
+                        $respuesta .= "\n\n" . reset($faltantes);
+                    } else {
+                        $respuesta .= "\n\n¿Te gustaría que el equipo de Soto Digital preparara una valoración personalizada y gratuita para tu negocio?";
+                        $state['oferta_valoracion'] = ['enviada_en' => time(), 'respuesta_hash' => hash('sha256', $respuesta)];
+                    }
                 }
-                $state['diagnostico_informativo'] = ['datos' => $diagnostico, 'actualizada_en' => time()];
+                if ($datosPrevios) $state['diagnostico_informativo']['actualizada_en'] = time();
+                $state['orientacion_conversacional_en'] = time();
+                return respuestaSolicitud('respuesta_claude', $respuesta) + ['tema' => $analisis['tema'] ?? 'general'];
             }
         }
         $orientacion = !$activo ? orientarVentasSoto($state, $texto, $historial, $analisis) : null;
@@ -440,7 +519,7 @@ function avanzarSolicitudComercial(
     if ($intencion === 'corregir' && ($analisis['quitar_telefono'] ?? false)) {
         unset($datos['telefono_contacto']);
     }
-    if ($pendiente && $intencion !== 'corregir') $limites = ['telefono_contacto' => $limites['telefono_contacto']];
+    if ($pendiente && $intencion !== 'corregir') $limites = [];
     [$presentes, $invalidos] = validarDatosTurnoSoto($analisis, $limites);
     if ($intencion !== 'corregir') $presentes = acumularUbicacionSoto($presentes, $datos);
     $datos = array_replace($datos, $presentes);

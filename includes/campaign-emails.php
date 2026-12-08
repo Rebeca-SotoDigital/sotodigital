@@ -5,9 +5,17 @@ function campaign_email_html(string $title, string $intro, string $body, string 
 }
 function campaign_email_messages(array $row, array $data, array $score, string $admin): array {
     $e=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $whatsapp = ($row['channel'] ?? '') === 'whatsapp';
     $options=campaign_options();$services=require __DIR__.'/campaign-services.php';$service=$services[$row['service']][0]??$row['service'];
     $details=['Servicio'=>$service,'Nombre'=>$data['name'],'Empresa'=>($data['company']??'')?:'No indicada','Email'=>$data['email'],'Móvil'=>$data['phone']?:'No indicado','Web'=>$data['website']?:'No indicada'];
-    foreach(['sector','objective','budget','urgency'] as $key)$details[$options[$key]['label']]=$options[$key]['options'][$data[$key]??'']??'No indicado';
+    if ($whatsapp) {
+        $details['Origen'] = 'WhatsApp';
+        foreach (['actividad' => 'Actividad', 'ubicacion' => 'Ubicación', 'objetivo' => 'Objetivo'] as $key => $label) {
+            if (!empty($data['business_context'][$key])) $details[$label] = $data['business_context'][$key];
+        }
+    } else {
+        foreach(['sector','objective','budget','urgency'] as $key)$details[$options[$key]['label']]=$options[$key]['options'][$data[$key]??'']??'No indicado';
+    }
     $details['Atención']='Jónatan y Rebeca';
     $details['Puntuación']=$score['score'].'/10 · '.$score['category'].' ('.$score['score_version'].')';
     $details['Resumen IA (revisar)']=$row['ai_summary']?:'No disponible';$details['Siguiente paso IA (revisar)']=$row['ai_next_step']?:'Revisar y contactar';
@@ -26,8 +34,27 @@ function campaign_email_messages(array $row, array $data, array $score, string $
     $confirmation='Hola '.$data['name'].",\n\nHemos recibido tu solicitud sobre ".$service.".\n\n".$next."\n\nSi quieres añadir información, responde a este correo.\n\nSin compromiso de contratación. Este mensaje confirma tu solicitud; no te hemos suscrito a newsletters.\n\nEl equipo de Soto Digital\n".$admin;
     $body='<p>Servicio: <strong>'.$e($service).'</strong></p><ol style="padding-left:22px"><li>Revisamos los datos que nos has facilitado.</li><li>Valoramos las necesidades de tu negocio.</li><li>Según el caso, te llamamos si has dejado móvil o te enviamos una propuesta por email.</li></ol><p>Si quieres añadir información, responde a este correo.</p><p style="font-size:14px">Sin compromiso de contratación. Este mensaje confirma tu solicitud; no te hemos suscrito a newsletters.</p>';
     if ($isLed) $body = '<p>'.$e($next).'</p><p>Si quieres añadir información, responde a este correo. No te hemos suscrito a newsletters.</p>';
+    $intro = 'Hola '.$data['name'].', gracias por contarnos tu proyecto.';
+    if ($whatsapp) {
+        $intro = 'Hola ' . $data['name'] . ', gracias por contactar con Soto Digital.';
+        $next = 'Hemos recibido tu solicitud por WhatsApp. Una persona del equipo de Soto Digital se pondrá en contacto contigo a la mayor brevedad.';
+        $body = '<p>'.$e($next).'</p><p>Si quieres añadir información, puedes responder a este correo.</p>';
+        $confirmation = $intro."\n\n".$next."\n\nSi quieres añadir información, puedes responder a este correo.\n\nEl equipo de Soto Digital";
+    }
     return [
       'admin_sent'=>['to'=>[$admin],'reply_to'=>$data['email'],'subject'=>($isLed ? 'Interés en pantalla LED' : 'Nueva solicitud de propuesta').' | Soto Digital','text'=>$text."\n".$data['message'],'html'=>campaign_email_html('Nueva solicitud de propuesta','Jónatan y Rebeca: revisad los datos y coordinad la primera respuesta para evitar duplicados.',$table,$admin)],
-      'confirmation_sent'=>['to'=>[$data['email']],'reply_to'=>$admin,'subject'=>'Hemos recibido tu solicitud | Soto Digital','text'=>$confirmation,'html'=>campaign_email_html('Hemos recibido tu solicitud','Hola '.$data['name'].', gracias por contarnos tu proyecto.',$body,$admin)],
+      'confirmation_sent'=>['to'=>[$data['email']],'reply_to'=>$admin,'subject'=>'Hemos recibido tu solicitud | Soto Digital','text'=>$confirmation,'html'=>campaign_email_html('Hemos recibido tu solicitud',$intro,$body,$admin)],
     ];
+}
+
+function campaign_email_payload(array $message, string $sender, string $key): array {
+    $payload = [
+        'sender' => ['email' => $sender, 'name' => 'Soto Digital'],
+        'to' => array_map(static fn($email) => ['email' => $email], $message['to']),
+        'replyTo' => ['email' => $message['reply_to']], 'subject' => $message['subject'],
+        'headers' => ['idempotencyKey' => campaign_uuid($key)],
+    ];
+    if (!empty($message['html'])) $payload['htmlContent'] = $message['html'];
+    else $payload['textContent'] = $message['text'];
+    return $payload;
 }

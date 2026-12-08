@@ -217,13 +217,7 @@ function campaign_uuid(string $seed): string {
 }
 function campaign_send(array $message, string $key): ?bool {
     if (!campaign_config('BREVO_API_KEY') || !campaign_config('CAMPAIGN_MAIL_FROM')) return false;
-    $payload = [
-      'sender' => ['email' => campaign_config('CAMPAIGN_MAIL_FROM'), 'name' => 'Soto Digital'],
-      'to' => array_map(static function ($email) { return ['email' => $email]; }, $message['to']),
-      'replyTo' => ['email' => $message['reply_to']], 'subject' => $message['subject'], 'headers' => ['idempotencyKey' => campaign_uuid($key)],
-    ];
-    if (!empty($message['html'])) $payload['htmlContent'] = $message['html'];
-    else $payload['textContent'] = $message['text'];
+    $payload = campaign_email_payload($message, (string)campaign_config('CAMPAIGN_MAIL_FROM'), $key);
     $result = campaign_http('https://api.brevo.com/v3/smtp/email', ['api-key: ' . campaign_config('BREVO_API_KEY')], $payload);
     if ($result['status'] === 0 || $result['status'] >= 500) return null;
     return $result['status'] >= 200 && $result['status'] < 300;

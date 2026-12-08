@@ -45,6 +45,10 @@ try {
         return ["completados" => 1, "revision" => 0];
     }');
     file_put_contents($public . '/brevo-opportunities.php', '<?php function procesarOportunidadWhatsApp() {}');
+    $noticeMarker = $base . '/notifier-ran';
+    file_put_contents($public . '/lead-notifier.php', '<?php function sotoSincronizarUnLead(array $config): string {
+        file_put_contents(' . var_export($noticeMarker, true) . ', "called"); return "completado";
+    }');
     $request = static function (string $method, string $sentToken = '', string $diagnostic = '') use ($public, $workerPath): array {
         $code = '$_SERVER["DOCUMENT_ROOT"]=' . var_export($public, true) . ';'
             . '$_SERVER["REQUEST_METHOD"]=' . var_export($method, true) . ';'
@@ -103,7 +107,15 @@ try {
 
     $save($config);
     [$status, $body] = $request('POST', $token);
-    whatsapp_http_check($status === 200 && $body === 'OK: 1 completados; 0 en revisión', 'Normal job did not reach queue fixture');
+    whatsapp_http_check($status === 200 && $body === 'OK: 1 completados; 0 en revisión' && !is_file($noticeMarker),
+        'Normal job ran the disabled notifier or did not reach the queue');
+    $save($config + ['brevo_enabled' => true]);
+    [$status] = $request('POST', $token, 'config');
+    whatsapp_http_check($status === 200 && !is_file($noticeMarker), 'The protected diagnostic triggered notifications');
+    [$status, $body] = $request('POST', $token);
+    whatsapp_http_check($status === 200 && $body === 'OK: 1 completados; 0 en revisión' && file_get_contents($noticeMarker) === 'called',
+        'Normal WhatsApp cron did not run the enabled notifier');
+    $save($config);
     file_put_contents($public . '/queue-worker.php', '<?php function procesarColaWhatsApp($sender, $limit) {
         return ["completados" => 0, "revision" => 0, "ocupado" => true];
     }');

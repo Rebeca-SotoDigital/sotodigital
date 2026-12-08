@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../includes/campaign-worker.php';
 require_once __DIR__ . '/../../whatsapp/queue-worker.php';
 require_once __DIR__ . '/../../whatsapp/brevo-opportunities.php';
 require_once __DIR__ . '/../../whatsapp/lead-notifier.php';
+require_once __DIR__ . '/brevo-schema-fixture.php';
 
 function check(bool $ok, string $message): void
 {
@@ -22,12 +23,31 @@ $transport = static function (string $url, array $headers, array $payload, int $
     }
     if (str_contains($url, '/smtp/email')) {
         $mock['emails']++;
+        $mock['sent_mail'][] = $payload;
         file_put_contents($file, json_encode($mock, JSON_THROW_ON_ERROR));
-        return $response(201);
+        return $response(201, ['messageId' => 'email-' . $mock['emails']]);
+    }
+    if ($method === 'GET' && str_ends_with($url, '/contacts/attributes')) {
+        $schema = array_values(array_filter(campaign_brevo_test_schema(), static fn($attribute) => $attribute['name'] !== 'POTENCIAL'));
+        foreach (['LASTNAME', 'SMS', 'WHATSAPP'] as $name) $schema[] = ['name' => $name, 'type' => 'text', 'category' => 'normal'];
+        $schema[] = ['name' => 'POTENCIAL', 'type' => 'category', 'category' => 'category', 'enumeration' => [
+            ['value' => 11, 'label' => 'Frío'], ['value' => 12, 'label' => 'Templado'], ['value' => 13, 'label' => 'Caliente'],
+        ]];
+        return $response(200, ['attributes' => $schema]);
+    }
+    if ($method === 'GET' && str_contains($url, '/automation/workflows?')) {
+        return $response(200, ['workflows' => [['id' => 101, 'status' => 'active']]]);
+    }
+    if ($method === 'GET' && str_ends_with($url, '/automation/workflows/101')) {
+        return $response(200, ['status' => 'active', 'triggers' => [['type' => 'deal_created', 'reentry' => ['allowed' => false]]],
+            'steps' => [['type' => 'create_task']]]);
+    }
+    if ($method === 'GET' && str_contains($url, '/crm/tasks?')) {
+        return $response(200, ['items' => []]);
     }
     if ($method === 'GET' && str_contains($url, '/contacts/')) {
         $identifier = rawurldecode(basename((string)parse_url($url, PHP_URL_PATH)));
-        if ($identifier === 'merceria@example.invalid' || $identifier === '+34999995556') {
+        if ($identifier === 'merceria@example.invalid' || $identifier === '+34611222333') {
             $contact = $mock['contacts']['merceria@example.invalid'] ?? null;
             return $contact ? $response(200, $contact) : $response(404);
         }
@@ -36,9 +56,22 @@ $transport = static function (string $url, array $headers, array $payload, int $
     if ($method === 'POST' && str_ends_with($url, '/v3/contacts')) {
         check($payload['email'] === 'merceria@example.invalid' && !isset($mock['contacts'][$payload['email']]),
             'Unexpected or duplicate contact creation');
-        $mock['contacts'][$payload['email']] = ['id' => 43, 'payload' => $payload];
+        check(!array_key_exists('emailBlacklisted', $payload) && !isset($payload['attributes']['FNAME']), 'Contact creation blacklisted the email or used the wrong name attribute');
+        $mock['contacts'][$payload['email']] = ['id' => 43, 'email' => $payload['email'], 'payload' => $payload,
+            'attributes' => $payload['attributes'], 'listIds' => $payload['listIds'] ?? []];
         file_put_contents($file, json_encode($mock, JSON_THROW_ON_ERROR));
         return $response(201, ['id' => 43]);
+    }
+    if ($method === 'PUT' && str_contains($url, '/v3/contacts/')) {
+        check(!array_key_exists('emailBlacklisted', $payload) && !array_key_exists('smtpBlacklistSender', $payload),
+            'An existing contact’s email preferences were changed');
+        if (str_contains($url, '/contacts/43?')) {
+            $contact = &$mock['contacts']['merceria@example.invalid'];
+            $contact['attributes'] = array_replace($contact['attributes'], $payload['attributes'] ?? []);
+            $contact['listIds'] = $payload['listIds'] ?? $contact['listIds'];
+            file_put_contents($file, json_encode($mock, JSON_THROW_ON_ERROR));
+        }
+        return $response(204);
     }
 
     if (str_ends_with($url, '/crm/attributes/deals')) {
@@ -215,10 +248,17 @@ try {
         ]]]]];
         check(procesarEventoWebhook($event)['encolados'] === 1, 'Webhook did not queue the message');
         check(procesarEventoWebhook($event)['duplicados'] === 1, 'Webhook accepted the same message twice');
-        $extract = static fn(array $payload) => ['content' => [[
-            'type' => 'tool_use', 'name' => 'extraer_datos_comerciales',
-            'input' => ['intencion' => $intent, 'tema' => $topic] + $fields,
-        ]]];
+        $extract = static function (array $payload) use ($intent, $topic, $fields): array {
+            if (isset($fields['respuesta_conversacional'])) {
+                check(str_contains($payload['system'], 'Escucha antes de recomendar servicios.') &&
+                    isset($payload['tools'][0]['input_schema']['properties']['ofrece_valoracion']),
+                    'The conversational response was not requested with the original WhatsApp instructions');
+            }
+            return ['content' => [[
+                'type' => 'tool_use', 'name' => 'extraer_datos_comerciales',
+                'input' => ['intencion' => $intent, 'tema' => $topic] + $fields,
+            ]]];
+        };
         $result = procesarColaWhatsApp($meta, 1, null, $extract);
         check($result['completados'] === 1, 'Worker did not process the v2 message: ' . $id);
         return $reply;
@@ -305,9 +345,13 @@ try {
         'The handoff did not ask for contact details after completing the business qualification');
     check(!str_contains($turn('Sí', 'informacion', sender: $tractorShop), 'solicitud está registrada'),
         'Accepting a handoff without contact details registered a request');
-    check(str_contains($turn('Ana', 'informacion', ['nombre' => 'Ana'], sender: $tractorShop), 'En qué correo'),
-        'The handoff did not accept a standalone name or ask for the remaining detail');
-    $handoffSummary = $turn('ana@example.invalid', 'informacion', sender: $tractorShop);
+    check(str_contains($turn('Ana', 'informacion', ['nombre' => 'Ana'], sender: $tractorShop), 'apellidos'),
+        'The handoff did not ask for a separate surname');
+    $turn('García', 'datos', ['apellidos' => 'García'], sender: $tractorShop);
+    check(str_contains($turn('ana@example.invalid', 'informacion', sender: $tractorShop), 'teléfono'),
+        'The handoff did not require a telephone number');
+    check(str_contains($turn('123', 'informacion', sender: $tractorShop), 'teléfono'), 'The handoff accepted an invalid phone');
+    $handoffSummary = $turn('612 000 002', 'informacion', sender: $tractorShop);
     $handoffSummaryId = $replyId;
     check(str_contains($handoffSummary, 'responder a esta consulta') && str_contains($handoffSummary, 'Actividad: tractores') &&
         str_contains($handoffSummary, 'Web actual: www.tractores.example') && str_contains($handoffSummary, 'Objetivo: Aumentar las ventas') &&
@@ -369,8 +413,10 @@ try {
         'The qualification skipped the website or repeated the business activity');
     check(str_contains($turn('No', 'informacion'), 'Qué servicio necesitas'), 'No website must continue to service qualification');
     check(str_contains($turn('Diseño web', 'datos', ['servicio' => 'Diseño web']), 'más visibilidad'), 'The qualification skipped the objective');
-    check(str_contains($turn('Más visibilidad', 'datos', ['objetivo' => 'Más visibilidad']), 'A qué correo'), 'The qualification repeated the name');
-    $first = $turn('internal@example.invalid', 'informacion');
+    check(str_contains($turn('Más visibilidad', 'datos', ['objetivo' => 'Más visibilidad']), 'apellidos'), 'The qualification repeated the name');
+    $turn('Pérez', 'datos', ['apellidos' => 'Pérez']);
+    $turn('internal@example.invalid', 'informacion');
+    $first = $turn('612 000 003', 'informacion');
     check(str_contains($first, 'autorizas que los usemos') && str_contains($first, 'Actividad: venta de flores') &&
         str_contains($first, 'Web actual: Sin web') && str_contains($first, 'Servicio solicitado: Diseño web') &&
         str_contains($first, 'Objetivo: Más visibilidad'), 'Authorization summary lost business qualification');
@@ -392,8 +438,8 @@ try {
     procesarOportunidadWhatsApp();
     check(str_contains($turn('Sí', 'informacion', [], $summaryId), 'solicitud está registrada'), 'Repeated confirmation failed');
     check(count(glob(leadDirectory() . '/*.json')) === 2, 'Repeated confirmation duplicated a lead');
-    $second = $turn('Quiero un presupuesto para Campaña publicitaria. Soy Laura, sin nombre, vendo plantas, sin web; necesito orientación y quiero reservas. internal@example.invalid', 'propuesta', [
-        'nombre' => 'Laura', 'negocio' => 'sin nombre', 'actividad' => 'vendo plantas', 'sitio_web' => 'sin web',
+    $second = $turn('Quiero un presupuesto para Campaña publicitaria. Soy Laura Pérez, sin nombre, vendo plantas, sin web; necesito orientación y quiero reservas. internal@example.invalid, teléfono 612 000 003', 'propuesta', [
+        'nombre' => 'Laura', 'apellidos' => 'Pérez', 'telefono_contacto' => '612 000 003', 'negocio' => 'sin nombre', 'actividad' => 'vendo plantas', 'sitio_web' => 'sin web',
         'servicio' => 'necesito orientación', 'objetivo' => 'quiero reservas', 'email' => 'internal@example.invalid',
         'necesidad' => 'Campaña publicitaria',
     ]);
@@ -424,7 +470,7 @@ try {
         check($mock['posts'][0]['attributes']['test_service'] === 'test_ads', 'Web worker did not map service');
         $whatsAppNames = array_map(fn($id) => $mock['deals']['Solicitud WhatsApp ' . $id]['attributes']['deal_name'], $ids);
         check(in_array('Negocio de prueba | Diseño web', $whatsAppNames, true) &&
-            in_array('Laura | Consulta comercial', $whatsAppNames, true), 'WhatsApp worker did not map both requests');
+            in_array('Laura Pérez | Consulta comercial', $whatsAppNames, true), 'WhatsApp worker did not map both requests');
     }
 
     $notifierConfig = [
@@ -434,11 +480,15 @@ try {
     ];
     $contactRequests = [];
     $contactHttp = static function ($url, $headers, $payload, $timeout, $method) use (&$contactRequests): array {
-        $contactRequests[] = $method;
-        return ['status' => 200, 'body' => ['id' => 42, 'listIds' => [], 'listUnsubscribed' => [6]]];
+        $contactRequests[] = [$method, $payload];
+        if (str_ends_with($url, '/contacts/attributes')) return ['status' => 200, 'body' => ['attributes' => campaign_brevo_test_schema()]];
+        if ($method === 'PUT') return ['status' => 204, 'body' => []];
+        return ['status' => 200, 'body' => ['id' => 42, 'listIds' => [], 'listUnsubscribed' => [6], 'emailBlacklisted' => true]];
     };
     sotoBrevoGuardarContacto($notifierConfig, ['nombre' => 'Laura', 'email' => 'internal@example.invalid'], $contactHttp);
-    check($contactRequests === ['GET'], 'WhatsApp notifier re-added an unsubscribed contact');
+    $contactUpdate = $contactRequests[2][1] ?? [];
+    check(($contactUpdate['attributes']['FIRSTNAME'] ?? '') === 'Laura' && !isset($contactUpdate['listIds']) &&
+        !array_key_exists('emailBlacklisted', $contactUpdate), 'Contact update did not preserve the existing opt-out');
 
     $contacts = $notices = [];
     $sync = static function ($config, $lead) use (&$contacts): void { $contacts[] = $lead['id']; };
@@ -536,8 +586,9 @@ try {
 
     $keepGoing = $turn('no lo se necesito ayuda', 'informacion', sender: $haberdashery);
     check($keepGoing === '', 'The worker sent a further reminder after the appropriate next question had already been delivered');
-    $shopSummary = $turn('Soy Sara y mi correo es merceria@example.invalid', 'informacion',
-        ['nombre' => 'Sara', 'email' => 'merceria@example.invalid'], sender: $haberdashery);
+    $turn('Soy Sara López y mi correo es merceria@example.invalid', 'informacion',
+        ['nombre' => 'Sara', 'apellidos' => 'López', 'email' => 'merceria@example.invalid'], sender: $haberdashery);
+    $shopSummary = $turn('611 222 333', 'informacion', sender: $haberdashery);
     $shopSummaryId = $replyId;
     foreach (['merceria aurora', 'Actividad: merceria', 'Ubicación: cadiz, junto al paseo principal', 'Web actual: Sin web',
         'Objetivo: Aumentar las ventas', 'Necesidad: no entra demasiada gente', 'Servicio solicitado: Necesita orientación'] as $knownFact) {
@@ -556,14 +607,78 @@ try {
         str_starts_with($shopCard['name'] ?? '', 'Solicitud WhatsApp '),
         'The qualified shop did not create exactly one new contact and deal');
     $verifyCard($shopCard, 'test-whatsapp', $shopCard['name'], 43);
+    $atributos = $mock['contacts']['merceria@example.invalid']['payload']['attributes'] ?? [];
+    check(($atributos['FIRSTNAME'] ?? '') === 'Sara' && ($atributos['LASTNAME'] ?? '') === 'López' &&
+        ($atributos['SMS'] ?? '') === '+34611222333' && ($atributos['WHATSAPP'] ?? '') === '+34611222333' &&
+        ($atributos['PUNTUACION'] ?? null) === 3 && ($atributos['POTENCIAL'] ?? null) === 11 &&
+        ($atributos['IA_NECESIDADES'] ?? '') === 'no entra demasiada gente', 'The new contact omitted its confirmed and scored attributes');
     $shopNotice = static function ($config, $lead): string {
         check(($lead['ubicacion'] ?? '') === 'cadiz, junto al paseo principal' &&
             $lead['necesidad'] === 'no entra demasiada gente', 'The team notification lost the commercial context');
-        return 'notice-haberdashery';
+        return sotoBrevoEnviarCorreoLead($config, $lead, 'admin_sent');
     };
-    check(sotoSincronizarUnLead($notifierConfig, $sync, $shopNotice) === 'completado' &&
-        sotoSincronizarUnLead($notifierConfig, $sync, $shopNotice) === 'sin_pendientes',
+    $previousMail = count($mock['sent_mail']);
+    check(sotoSincronizarUnLead($notifierConfig, null, $shopNotice) === 'completado' &&
+        sotoSincronizarUnLead($notifierConfig, null, $shopNotice) === 'sin_pendientes',
         'The shop consultation did not produce exactly one team notification');
+    $messages = array_slice($readMock()['sent_mail'], $previousMail);
+    check(count($messages) === 2 && $messages[0]['to'] === [['email' => 'notify@example.invalid']] &&
+        str_contains($messages[0]['htmlContent'], 'Abrir contacto en Brevo') &&
+        str_contains($messages[0]['htmlContent'], 'contact/index/43') &&
+        $messages[1]['to'] === [['email' => 'merceria@example.invalid']] &&
+        str_contains($messages[1]['htmlContent'], 'a la mayor brevedad') &&
+        $messages[0]['headers']['idempotencyKey'] !== $messages[1]['headers']['idempotencyKey'],
+        'The internal notice and customer acknowledgment were not independent and complete');
+
+    $petShop = '34999995558';
+    $firstAdvice = 'Antes de orientarte, ¿tu tienda de mascotas tiene presencia online, por ejemplo web o redes sociales?';
+    check($turn('Tengo una tienda de mascotas y quiero asesoramiento', 'informacion', [
+        'respuesta_conversacional' => $firstAdvice,
+    ], sender: $petShop) === $firstAdvice, 'WhatsApp did not use the contextual question from the conversational model');
+    $townQuestion = 'Entendido. ¿En qué ciudad o zona tienes la tienda?';
+    check($turn('no no tiene', 'informacion', ['actividad' => 'tienda de mascotas', 'respuesta_conversacional' => $townQuestion],
+        sender: $petShop) === $townQuestion, 'The continuing dialogue did not recover the customer’s earlier context');
+    $goalQuestion = '¿Quieres atraer gente a la tienda física, vender por internet o las dos cosas?';
+    check($turn('si en santander', 'informacion', ['ubicacion' => 'santander', 'respuesta_conversacional' => $goalQuestion],
+        sender: $petShop) === $goalQuestion, 'The business location did not advance to its goal');
+    $socialQuestion = 'Entendido, las dos cosas. ¿Tienes alguna red social activa o partes de cero?';
+    check($turn('ambos', 'informacion', ['objetivo' => 'ambos', 'respuesta_conversacional' => $socialQuestion],
+        sender: $petShop) === $socialQuestion, 'A short answer did not preserve both sales goals');
+    $recommendation = 'Empezaría por una web para tus productos y redes para que los dueños de mascotas de Santander te conozcan.';
+    $offer = $turn('no', 'informacion', ['respuesta_conversacional' => $recommendation, 'ofrece_valoracion' => true], sender: $petShop);
+    check(str_starts_with($offer, $recommendation) && str_contains($offer, 'valoración personalizada y gratuita'),
+        'A complete diagnosis did not offer the personalized assessment after its recommendations');
+    $countBeforeAssessment = count(glob(leadDirectory() . '/*.json'));
+    $contactPrompt = $turn('si', 'informacion', sender: $petShop);
+    check(str_contains($contactPrompt, 'tu nombre y el de tu negocio') && count(glob(leadDirectory() . '/*.json')) === $countBeforeAssessment,
+        'Accepting the offer did not enter the contact flow or registered a lead too early');
+    $emailPrompt = $turn('Soy Paula Ruiz de Mascotas Norte', 'datos',
+        ['nombre' => 'Paula', 'apellidos' => 'Ruiz', 'negocio' => 'Mascotas Norte'], sender: $petShop);
+    check(str_contains($emailPrompt, 'correo') && !str_contains($emailPrompt, 'Tienes página web'),
+        'Starting the assessment discarded facts gathered in the conversation');
+    $turn('mascotas@example.invalid', 'informacion', sender: $petShop);
+    $assessment = $turn('612 000 004', 'informacion', sender: $petShop);
+    $assessmentId = $replyId;
+    check(str_contains($assessment, 'Empresa: Mascotas Norte'), 'Assessment summary lost the business name');
+    check(str_contains($assessment, 'Ubicación: santander') && str_contains($assessment, 'Web actual: Sin web') &&
+        str_contains($assessment, 'Objetivo: Atraer clientes a la tienda y vender por internet') &&
+        str_contains($assessment, 'autorizas que los usemos'), 'Assessment summary lost the context or the consent request');
+    check(count(glob(leadDirectory() . '/*.json')) === $countBeforeAssessment, 'Providing contact data alone registered the assessment');
+    check(str_contains($turn('si', 'informacion', [], $assessmentId, sender: $petShop), 'solicitud está registrada') &&
+        count(glob(leadDirectory() . '/*.json')) === $countBeforeAssessment + 1, 'Assessment did not use the existing final authorization');
+
+    $mailBeforeFailure = count($readMock()['sent_mail']);
+    $falloAviso = static fn() => throw new RuntimeException('Simulated uncertain delivery');
+    check(sotoSincronizarUnLead($notifierConfig, $sync, $falloAviso) === 'email_revision' &&
+        sotoSincronizarUnLead($notifierConfig, $sync, $falloAviso) === 'sin_pendientes',
+        'An uncertain team notice did not remain independently in review');
+    $mailAfterFailure = array_slice($readMock()['sent_mail'], $mailBeforeFailure);
+    check(count($mailAfterFailure) === 1 && $mailAfterFailure[0]['to'] === [['email' => 'mascotas@example.invalid']],
+        'An uncertain team notice blocked or duplicated the customer acknowledgment');
+    $diagnosticoBrevo = sotoBrevoDiagnosticar('fixture', 'deal-5');
+    check(($diagnosticoBrevo['sd_01'][0]['disparadores'][0]['reentry']['allowed'] ?? null) === false &&
+        $diagnosticoBrevo['sd_01'][0]['acciones'] === ['create_task'] && $diagnosticoBrevo['tareas_ultima_oportunidad'] === 0,
+        'The read-only diagnostic did not distinguish an active workflow from the deal’s task count');
 
     echo "PASS: real web form and worker, WhatsApp agent confirmation and worker, exact deal mappings, cold lead, cutoff, disabled channels, antispam, existing alerts and ambiguous retries. All providers simulated.\n";
 } finally {

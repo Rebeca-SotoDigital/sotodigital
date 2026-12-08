@@ -32,7 +32,7 @@ function campaign_brevo_schema(callable $http, array $headers): ?array {
     // Once per worker/transport, no persistent cache to mask account changes.
     static $schemas=[];
     $transport=is_object($http) ? spl_object_id($http) : (is_string($http)?$http:json_encode($http));
-    $key=hash('sha256',campaign_config('BREVO_API_KEY').'|'.$transport);
+    $key=hash('sha256',json_encode($headers, JSON_THROW_ON_ERROR).'|'.$transport);
     if(isset($schemas[$key])) return $schemas[$key];
     $result=$http('https://api.brevo.com/v3/contacts/attributes',$headers,[],12,'GET');
     if($result['status']!==200 || !is_array($result['body']['attributes']??null))return null;
@@ -49,8 +49,17 @@ function campaign_brevo_attributes(array $values, array $schema): array {
             $choices=[$value];
             if($name==='SERVICIO_INTERES' && $value==='Redes sociales')$choices[]='Redes';
             if($name==='POTENCIAL')$choices[]=ucfirst($value);
+            if($name==='POTENCIAL' && $value==='frio')$choices=array_merge($choices,['frío','Frío']);
             $resolved=null;
-            foreach($definition['enumeration']??[] as $option)if(in_array($option['label']??null,$choices,true)){$resolved=$option['valueStr']??$option['value'];break;}
+            foreach($definition['enumeration']??[] as $option) {
+                $label = $option['label'] ?? null;
+                if (!is_string($label)) continue;
+                foreach ($choices as $choice) {
+                    if (mb_strtolower(trim($label)) !== mb_strtolower(trim((string)$choice))) continue;
+                    $resolved = $option['valueStr'] ?? $option['value'] ?? null;
+                    break 2;
+                }
+            }
             if($resolved===null)throw new RuntimeException('Brevo category needs configuration: '.$name);
             $value=$resolved;
         } elseif(($type==='text' && !is_string($value)) || ($type==='number' && !is_int($value) && !is_float($value)) || ($type==='boolean' && !is_bool($value)) || ($type==='date' && (!is_string($value)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$value))) || !in_array($type,['text','number','boolean','date'],true)){

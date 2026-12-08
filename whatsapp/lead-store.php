@@ -98,6 +98,9 @@ function guardarLead(
         'email' => $email,
         'necesidad' => $necesidad
     ];
+    $apellidos = trim((string) ($datos['apellidos'] ?? ''));
+    if ($apellidos !== '' && $apellidos !== 'Sin apellidos' && strlen($apellidos) <= 160) $campos['apellidos'] = $apellidos;
+    if (($datos['enviar_confirmacion_cliente'] ?? false) === true) $campos['enviar_confirmacion_cliente'] = true;
 
     foreach (camposContextoLead() as $campo => $limite) {
         if (!array_key_exists($campo, $datos)) continue;

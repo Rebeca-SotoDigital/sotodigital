@@ -26,11 +26,13 @@ function construirResumenLead(array $datos, bool $contactoEquipo = false): strin
     }
     $gestion = $contactoEquipo ? 'responder a tu consulta' : 'gestionar tu propuesta';
     $finalidad = $contactoEquipo ? 'responder a esta consulta' : 'gestionar esta propuesta';
+    $nombre = trim($datos['nombre'] . ' ' . (($datos['apellidos'] ?? '') === 'Sin apellidos' ? '' : ($datos['apellidos'] ?? '')));
     return "Revisa los datos de tu solicitud:\n\n" .
-        "Nombre: {$datos['nombre']}{$empresa}\n" .
+        "Nombre: {$nombre}{$empresa}\n" .
         "Correo: {$datos['email']}\nNecesidad: {$datos['necesidad']}{$contexto}{$telefono}\n\n" .
         "El equipo de Soto Digital utilizará estos datos para {$gestion} " .
-        "y contactará contigo preferentemente por correo. La autorización se limita a esta solicitud.\n" .
+        (isset($datos['telefono_contacto']) ? "y contactará contigo por correo o teléfono. La autorización se limita a esta solicitud.\n"
+            : "y contactará contigo preferentemente por correo. La autorización se limita a esta solicitud.\n") .
         "Política de privacidad: " . SOTO_LEAD_PRIVACIDAD . "\n\n" .
         "¿Confirmas que los datos son correctos y autorizas que los usemos para {$finalidad}? " .
         "Si aceptas ambas cosas, responde «Sí». También puedes corregir un dato o cancelar.";
@@ -149,7 +151,8 @@ function finalizarSolicitudLead(string $phone, ?string $mensajeHash, ?string $so
         if ($state['fase'] === 'registrado') {
             $lead = recuperarLeadSolicitud($phone, $state['solicitud_id'], $state['evidencia']);
         } else {
-            $validacion = validarLeadExtraido($state['datos'] + ['solicita_propuesta' => true], true, true);
+            $confirmacionCliente = ($state['confirmacion_cliente'] ?? false) === true;
+            $validacion = validarLeadExtraido($state['datos'] + ['solicita_propuesta' => true], true, true, $confirmacionCliente);
             if (!$validacion['valido']) {
                 throw new RuntimeException('El borrador confirmado no es válido');
             }
@@ -157,6 +160,7 @@ function finalizarSolicitudLead(string $phone, ?string $mensajeHash, ?string $so
                 'confirmado' => true,
                 'consentimiento' => true,
                 'evidencia' => $state['evidencia'],
+                'enviar_confirmacion_cliente' => $confirmacionCliente,
             ], $state['solicitud_id']);
             $state['fase'] = 'registrado';
             $state['lead_id'] = $lead['id'];

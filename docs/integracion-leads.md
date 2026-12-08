@@ -216,7 +216,9 @@ Pruebas aisladas: `php tools/tests/campaign-config.php`. El parche requiere subi
 
 Prueba local sin conexiones a proveedores. Ejecutar `php tools/tests/brevo-opportunities.php` desde la raíz.
 
-El correo anterior del agente se ejecuta en un job independiente que hace POST a `https://whatsapp.soto-digital.com/run-lead-notifier.php` con el mismo token privado de WhatsApp. Después de una restauración, confirmar que el `whatsapp-config.php` de Arsys conserva `brevo_enabled`, `brevo_api_key`, `brevo_sender_email` (remitente verificado), `brevo_list_id` (lista 6), `lead_notification_email` y `brevo_start_at` (corte UTC). Un GET a este endpoint debe devolver 405; un POST sin un token válido debe devolver 403. El corte del notificador y `BREVO_OPPORTUNITY_WHATSAPP_START_UTC` son independientes. Una conversación normal por WhatsApp solo entra en estos flujos cuando el cliente confirma la propuesta y autoriza el contacto.
+El cron de `worker-agent.php` procesa también el aviso al equipo y el acuse por correo cuando `brevo_enabled` está activo. El endpoint independiente `run-lead-notifier.php` sigue disponible y comparte el bloqueo y los estados de envío. Conservar en el archivo privado `whatsapp-config.php` los ajustes `brevo_enabled`, `brevo_api_key`, `brevo_sender_email` (remitente verificado), `brevo_list_id` (lista 6), `lead_notification_email` y `brevo_start_at` (corte UTC). El cliente confirma su nombre, apellidos, correo, teléfono y contexto de la solicitud antes del registro. El acuse se habilita al confirmar solicitudes con el flujo actualizado. El corte del notificador y `BREVO_OPPORTUNITY_WHATSAPP_START_UTC` se configuran por separado.
+
+El contacto de WhatsApp usa `FIRSTNAME`, `LASTNAME`, `SMS` y `WHATSAPP` según el esquema de Brevo. `PUNTUACION` y `POTENCIAL` aplican la rúbrica del formulario a los datos disponibles. `IA_NECESIDADES` recibe la necesidad que se extrajo y confirmó durante la conversación. La sincronización respeta los bloqueos y las bajas existentes.
 
 ### Despliegue del flujo conversacional v2
 
@@ -258,6 +260,8 @@ El diagnóstico de la oportunidad del 8 de diciembre de 2026 devolvió un contac
 Antes de subir una configuración privada de WhatsApp, ejecutar `php tools/check-whatsapp-config.php /ruta/whatsapp-config.php --remote-path`. El comando comprueba la sintaxis y los ajustes obligatorios sin mostrar credenciales. Con `--remote-path`, la ubicación y los permisos de la carpeta se verifican después en Arsys con el diagnóstico autenticado del trabajador.
 
 #### Comprobación de Arsys y de SD-01
+
+Desde Arsys, un POST autenticado a `worker-agent.php?diagnostic=config&brevo=1` muestra los atributos de contacto disponibles, el estado, los disparadores y las acciones de SD-01 y el número de tareas de la última tarjeta registrada por WhatsApp. Es una consulta de solo lectura. Volver a la URL normal para la siguiente ejecución del cron.
 
 1. Subir los cambios del worker web y del agente junto con `includes/brevo-opportunities.php`, `includes/brevo-opportunity-details.php` e `includes/brevo-opportunity-company.php`. Dejar la ampliación comercial apagada durante la comprobación inicial. El script temporal `api/brevo-ids.php` se sube aparte y se retira al terminar.
 2. En el script, entrar con el token del worker web y pulsar «Consultar metadatos CRM». Verificar los seis atributos, sus opciones, el ID de la etapa, y el propietario. Con un ID de solicitud web, el script también consulta la tarjeta asociada y cuenta enlaces de contacto, empresa y tareas. La consulta de tareas refleja las tareas enlazadas a esa tarjeta, por lo que también se deben revisar los logs de SD-01 para saber si hubo una ejecución o una tarea enlazada solo al contacto.
