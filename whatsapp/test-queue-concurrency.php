@@ -88,25 +88,12 @@ if ($modo === 'worker') {
         ];
     };
 
-    try {
-        $resultado = procesarColaWhatsApp(
-            $transportador,
-            10,
-            $generador
-        );
-
-        echo 'DONE:' . $resultado['completados'];
-    } catch (RuntimeException $e) {
-        if (str_contains(
-            $e->getMessage(),
-            'Ya existe un trabajador'
-        )) {
-            echo 'BUSY';
-            exit(0);
-        }
-
-        throw $e;
-    }
+    $resultado = procesarColaWhatsApp(
+        $transportador,
+        10,
+        $generador
+    );
+    echo !empty($resultado['ocupado']) ? 'BUSY' : 'DONE:' . $resultado['completados'];
 
     exit(0);
 }

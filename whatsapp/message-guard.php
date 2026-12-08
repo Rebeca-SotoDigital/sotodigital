@@ -66,7 +66,7 @@ function guardSave(string $path, array $data): void
     try {
         chmod($temp, 0600);
 
-        if (file_put_contents($temp, $json) === false) {
+        if (file_put_contents($temp, $json) !== strlen($json)) {
             throw new RuntimeException(
                 'No se pudo guardar el registro'
             );
@@ -201,6 +201,13 @@ function procesarMensajeProtegido(
 
         try {
             $resultado = $operacion();
+
+            if (is_array($resultado) && ($resultado['reintentar_antes_de_envio'] ?? false) === true) {
+                // El worker solo devuelve esta señal antes de preparar el diario de envío.
+                unset($registro[$eventoHash]);
+                guardSave($dataPath, $registro);
+                return ['estado' => 'reintento_local', 'ejecutado' => true];
+            }
 
             if (
                 !is_array($resultado) ||

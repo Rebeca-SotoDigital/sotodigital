@@ -22,7 +22,8 @@ function sotoEncolarMensajeSeguro(
     string $telefono,
     string $messageId,
     string $texto,
-    ?string $timestamp = null
+    ?string $timestamp = null,
+    ?string $contextId = null
 ): string {
     if (!preg_match('/^[0-9]{8,16}$/', $telefono)) {
         throw new InvalidArgumentException(
@@ -130,6 +131,7 @@ function sotoEncolarMensajeSeguro(
             'telefono' => $telefono,
             'texto' => $texto,
             'timestamp_meta' => $timestamp,
+            'context_id' => $contextId,
             'recibido_en' => gmdate('c'),
             'estado' => 'pendiente',
             'intentos' => 0

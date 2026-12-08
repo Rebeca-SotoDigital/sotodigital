@@ -59,6 +59,7 @@ function brevo_opportunity_contact(string $email, array $headers, callable $http
     }
 
     $payload = ['email' => $email];
+    if (!empty($lead['whatsapp'])) $payload['emailBlacklisted'] = true;
     if (!empty($lead['name'])) $payload['attributes']['FNAME'] = $lead['name'];
     if (!empty($lead['phone'])) {
         $phoneAttribute = !empty($lead['whatsapp']) ? 'WHATSAPP' : 'SMS';

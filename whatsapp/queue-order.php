@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/queue-storage.php';
 
-function planificarColaWhatsApp(): array
+function planificarColaWhatsApp(?string $directorio = null): array
 {
-    $archivos = glob(sotoQueueDirectory() . '/*.json');
+    $archivos = glob(($directorio ?? sotoQueueDirectory()) . '/*.json');
 
     if ($archivos === false) {
         throw new RuntimeException(
@@ -24,60 +24,29 @@ function planificarColaWhatsApp(): array
     }
 
     $porCliente = [];
+    $clientesEnRevision = [];
+    $registrosInvalidos = 0;
 
     foreach ($archivos as $archivo) {
-        $raw = file_get_contents($archivo);
-
-        if ($raw === false) {
-            throw new RuntimeException(
-                'No se pudo leer un mensaje'
-            );
-        }
-
-        try {
-            $registro = json_decode(
-                $raw,
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
-        } catch (JsonException $e) {
-            throw new RuntimeException(
-                'Existe un registro corrupto'
-            );
-        }
-
-        if (!is_array($registro)) {
-            throw new RuntimeException(
-                'Registro de cola inválido'
-            );
-        }
-
+        $raw = @file_get_contents($archivo);
+        $registro = $raw === false ? null : json_decode($raw, true);
         $telefono = $registro['telefono'] ?? null;
         $id = $registro['message_id'] ?? null;
         $estado = $registro['estado'] ?? null;
+        $telefonoValido = is_string($telefono) && preg_match('/^[0-9]{8,16}$/D', $telefono) === 1;
 
         if (
-            !is_string($telefono) ||
-            !preg_match('/^[0-9]{8,16}$/', $telefono) ||
+            !$telefonoValido ||
             !is_string($id) ||
             !str_starts_with($id, 'wamid.') ||
-            basename($archivo) !==
-                hash('sha256', $id) . '.json' ||
-            !in_array(
-                $estado,
-                [
-                    'pendiente',
-                    'procesando',
-                    'revision',
-                    'completado'
-                ],
-                true
-            )
+            basename($archivo) !== hash('sha256', $id) . '.json' ||
+            !in_array($estado, ['pendiente', 'procesando', 'revision', 'completado'], true)
         ) {
-            throw new RuntimeException(
-                'Existe un registro inconsistente'
-            );
+            // Preserve the record for review. Keep ordering blocked for its owner
+            // when identifiable, without stopping deliveries to other customers.
+            $registrosInvalidos++;
+            if ($telefonoValido) $clientesEnRevision[$telefono] = true;
+            continue;
         }
 
         if ($estado === 'completado') {
@@ -114,8 +83,9 @@ function planificarColaWhatsApp(): array
 
     $elegibles = [];
     $bloqueados = [];
+    $ordenAmbiguo = [];
 
-    foreach ($porCliente as $mensajes) {
+    foreach ($porCliente as $telefono => $mensajes) {
         usort(
             $mensajes,
             function (array $a, array $b): int {
@@ -136,10 +106,14 @@ function planificarColaWhatsApp(): array
 
         foreach ($mensajes as $mensaje) {
             if (
-                $primero &&
+                $primero && !isset($clientesEnRevision[$telefono]) &&
                 $mensaje['estado'] === 'pendiente'
             ) {
                 $elegibles[] = $mensaje['archivo'];
+                // El desempate por ID no demuestra cuál fue el último turno.
+                if (($mensajes[1]['orden'] ?? null) === $mensaje['orden']) {
+                    $ordenAmbiguo[$mensaje['archivo']] = true;
+                }
             } else {
                 $bloqueados[] = [
                     'id_hash' => substr(
@@ -158,7 +132,9 @@ function planificarColaWhatsApp(): array
     return [
         'elegibles' => $elegibles,
         'bloqueados' => $bloqueados,
+        'orden_ambiguo' => $ordenAmbiguo,
         'total_elegibles' => count($elegibles),
-        'total_bloqueados' => count($bloqueados)
+        'total_bloqueados' => count($bloqueados),
+        'registros_invalidos' => $registrosInvalidos
     ];
 }

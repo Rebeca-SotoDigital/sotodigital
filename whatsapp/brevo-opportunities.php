@@ -53,15 +53,22 @@ function procesarOportunidadWhatsApp(?callable $http = null): void
             $write->execute([$next['id'], $state, $dealId, time()]);
         };
         $save($next['state'], $next['dealId']);
+        $website = trim((string)($next['lead']['sitio_web'] ?? ''));
+        if ($website !== '' && !preg_match('~^https?://~i', $website)) $website = 'https://' . $website;
+        $host = filter_var($website, FILTER_VALIDATE_URL) ? parse_url($website, PHP_URL_HOST) : null;
+        $company = trim((string)($next['lead']['negocio'] ?? ''));
+        if (preg_match('/^(?:sin nombre|aún no tiene nombre|no tiene nombre|no tengo negocio)[.!]?$/iu', $company)) $company = '';
         $lead = [
             'name' => (string)$next['lead']['nombre'],
-            'company' => (string)($next['lead']['negocio'] ?? ''),
-            'request' => (string)$next['lead']['necesidad'],
-            'phone' => campaign_brevo_phone((string)($next['lead']['telefono_whatsapp'] ?? '')),
+            'company' => $company,
+            'website' => is_string($host) && str_contains($host, '.') ? $website : '',
+            'request' => trim($next['lead']['necesidad'] . ' ' . ($next['lead']['servicio'] ?? '')),
+            'objective' => (string)($next['lead']['objetivo'] ?? ''),
+            'phone' => campaign_brevo_phone((string)($next['lead']['telefono_contacto'] ?? $next['lead']['telefono_whatsapp'] ?? '')),
             'whatsapp' => true,
         ];
         $contact = static function () use ($next, $lead, $config, $http): int {
-            return brevo_opportunity_contact($next['lead']['email'], $config['headers'], $http, true, brevo_opportunity_enriched() ? $lead : []);
+            return brevo_opportunity_contact($next['lead']['email'], $config['headers'], $http, true, brevo_opportunity_enriched() ? $lead : ['whatsapp' => true]);
         };
         brevo_process_opportunity('Solicitud WhatsApp ' . $next['id'], $next['state'], $config, $contact, $save, $http, $lead, $next['dealId']);
     } finally {

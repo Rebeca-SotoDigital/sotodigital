@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Versión inicial para pruebas locales.
  */
 
+function camposContextoLead(): array
+{
+    return ['actividad' => 240, 'sitio_web' => 500, 'servicio' => 240, 'objetivo' => 240];
+}
+
 function leadDirectory(): string
 {
     $directory = getenv('SOTO_LEADS_DIR');
@@ -45,7 +50,7 @@ function leadDirectory(): string
 /**
  * Guarda un lead confirmado e impide duplicados.
  *
- * La confirmación del agente usa el ID estable del borrador.
+ * Las llamadas históricas sin solicitud conservan su identificador previo.
  * La escritura se hace mediante archivo temporal.
  */
 function guardarLead(
@@ -94,10 +99,31 @@ function guardarLead(
         'necesidad' => $necesidad
     ];
 
-    if ($solicitudId !== null && !preg_match('/\A[a-f0-9]{32}\z/', $solicitudId)) {
-        throw new InvalidArgumentException('Identificador de solicitud no válido');
+    foreach (camposContextoLead() as $campo => $limite) {
+        if (!array_key_exists($campo, $datos)) continue;
+        $valor = $datos[$campo];
+        if (!is_string($valor) || trim($valor) === '' || strlen($valor) > $limite) {
+            throw new InvalidArgumentException('Datos de diagnóstico comercial no válidos');
+        }
+        $campos[$campo] = $valor;
     }
-    $hash = hash('sha256', $solicitudId === null ? $clienteId : $clienteId . ':' . $solicitudId);
+
+    $cliente = hash('sha256', $clienteId);
+    $hash = $solicitudId === null ? $cliente : identificadorLeadSolicitud($clienteId, $solicitudId);
+    $identidad = [];
+    if ($solicitudId !== null) {
+        if (!is_array($datos['evidencia'] ?? null)) {
+            throw new InvalidArgumentException('Falta evidencia de consentimiento');
+        }
+        $identidad = ['cliente_id' => $cliente, 'solicitud_id' => $solicitudId, 'evidencia' => $datos['evidencia']];
+    }
+    if (isset($datos['telefono_contacto'])) {
+        if (!is_string($datos['telefono_contacto']) ||
+            !preg_match('/^\+[1-9][0-9]{7,14}$/D', $datos['telefono_contacto'])) {
+            throw new InvalidArgumentException('Teléfono de contacto no válido');
+        }
+        $campos['telefono_contacto'] = $datos['telefono_contacto'];
+    }
     $directory = leadDirectory();
     $path = $directory . '/' . $hash . '.json';
     $lockPath = $directory . '/' . $hash . '.lock';
@@ -154,10 +180,9 @@ function guardarLead(
             }
 
             // No reutilizar un lead con datos diferentes.
-            foreach ($campos as $campo => $valor) {
+            foreach ($campos + $identidad as $campo => $valor) {
                 if (
-                    !is_string($previous[$campo] ?? null) ||
-                    $previous[$campo] !== $valor
+                    ($previous[$campo] ?? null) !== $valor
                 ) {
                     throw new RuntimeException(
                         'Ya existe un lead con otros datos'
@@ -175,19 +200,15 @@ function guardarLead(
                 'id' => $hash
             ],
             $campos,
+            $identidad,
             [
                 'estado' => 'pendiente',
                 'canal' => 'whatsapp',
                 'confirmado' => true,
                 'consentimiento' => true,
-                'creado_en' => gmdate('c')
+                'creado_en' => $identidad['evidencia']['confirmado_en'] ?? gmdate('c')
             ]
         );
-
-        if ($solicitudId !== null) {
-            $lead['solicitud_id'] = $solicitudId;
-            $lead['telefono_whatsapp'] = '+' . $clienteId;
-        }
 
         $json = json_encode(
             $lead,
@@ -286,3 +307,27 @@ function guardarLead(
     }
 }
 
+
+function identificadorLeadSolicitud(string $phone, string $solicitudId): string
+{
+    if (!preg_match('/^[a-f0-9]{32}$/D', $solicitudId)) {
+        throw new InvalidArgumentException('Identificador de solicitud no válido');
+    }
+    return hash('sha256', hash('sha256', $phone) . ':' . $solicitudId);
+}
+
+function recuperarLeadSolicitud(string $phone, string $solicitudId, array $evidencia): array
+{
+    $id = identificadorLeadSolicitud($phone, $solicitudId);
+    $path = leadDirectory() . '/' . $id . '.json';
+    $raw = is_file($path) ? file_get_contents($path) : false;
+    $lead = $raw === false ? null : json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($lead) || ($lead['id'] ?? null) !== $id ||
+        ($lead['cliente_id'] ?? null) !== hash('sha256', $phone) ||
+        ($lead['solicitud_id'] ?? null) !== $solicitudId ||
+        ($lead['evidencia'] ?? null) !== $evidencia ||
+        ($lead['confirmado'] ?? null) !== true || ($lead['consentimiento'] ?? null) !== true) {
+        throw new RuntimeException('El lead confirmado no está disponible');
+    }
+    return $lead;
+}

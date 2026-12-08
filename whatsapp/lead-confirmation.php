@@ -3,340 +3,176 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lead-pipeline.php';
 
-/** Prepara una solicitud nueva cuando no hay otra pendiente. */
-function prepararConfirmacionLead(
-    string $phone,
-    array $historial,
-    ?callable $extraer = null
-): array {
-    $fase = pipelineEstado(
-        $phone,
-        fn(array $state) => [
-            'guardar' => false,
-            'resultado' => $state['fase'] ?? ''
-        ]
-    );
+const SOTO_LEAD_PRIVACIDAD = 'https://soto-digital.com/privacidad.php';
 
-    if ($fase === 'pendiente_confirmacion') {
-        return [
-            'estado' => 'solicitud_existente',
-            'mensaje' => 'Ya existe una solicitud pendiente.'
-        ];
-    }
-
-    return pipelinePreparar($phone, $historial, $extraer);
+final class RegistroSolicitudNoDisponible extends RuntimeException
+{
 }
 
-/**
- * Registrar SOLO después de que la API de Meta
- * confirme HTTP 2xx para ese mensaje concreto.
- *
- * No significa que el cliente lo haya leído.
- */
+function respuestaSolicitud(string $estado, string $mensaje): array
+{
+    return ['estado' => $estado, 'respuesta' => $mensaje, 'requiere_marcar_envio' => false];
+}
+
+function construirResumenLead(array $datos): string
+{
+    $telefono = isset($datos['telefono_contacto'])
+        ? "\nTeléfono de contacto: {$datos['telefono_contacto']}" : '';
+    $empresa = empty($datos['negocio']) ? '' : "\nEmpresa: {$datos['negocio']}";
+    $contexto = '';
+    foreach (['actividad' => 'Actividad', 'sitio_web' => 'Web actual', 'servicio' => 'Servicio solicitado',
+        'objetivo' => 'Objetivo'] as $campo => $etiqueta) {
+        if (isset($datos[$campo])) $contexto .= "\n{$etiqueta}: {$datos[$campo]}";
+    }
+    return "Revisa los datos de tu solicitud:\n\n" .
+        "Nombre: {$datos['nombre']}{$empresa}\n" .
+        "Correo: {$datos['email']}\nNecesidad: {$datos['necesidad']}{$contexto}{$telefono}\n\n" .
+        "El equipo de Soto Digital utilizará estos datos para gestionar tu propuesta " .
+        "y contactará contigo preferentemente por correo. La autorización se limita a esta solicitud.\n" .
+        "Política de privacidad: " . SOTO_LEAD_PRIVACIDAD . "\n\n" .
+        "¿Confirmas que los datos son correctos y autorizas que los usemos para gestionar " .
+        "esta propuesta? Si aceptas ambas cosas, responde «Sí». También puedes corregir un dato o cancelar.";
+}
+
+/** Una versión nueva invalida incluso un envío anterior con texto idéntico. */
+function presentarResumenLead(array &$state, string $estado): array
+{
+    $resumen = construirResumenLead($state['datos']);
+    $state['fase'] = 'pendiente_confirmacion';
+    $state['resumen_version'] = bin2hex(random_bytes(16));
+    $state['resumen_hash'] = hash('sha256', $resumen);
+    unset($state['envio'], $state['turno_intermedio']);
+    return array_replace(respuestaSolicitud($estado, $resumen), [
+        'requiere_marcar_envio' => true,
+        'resumen_version' => $state['resumen_version'],
+    ]);
+}
+
+/** Solo se invoca tras HTTP 2xx de Meta con identificador de salida válido. */
 function marcarResumenAceptado(
     string $phone,
     string $resumen,
-    bool $aceptadoPorMeta
+    bool $aceptadoPorMeta,
+    ?string $version = null,
+    ?string $metaId = null
 ): bool {
-    if (!$aceptadoPorMeta) {
+    if (!$aceptadoPorMeta || $version === null || $metaId === null ||
+        !str_starts_with($metaId, 'wamid.') || strlen($metaId) < 8 || strlen($metaId) > 512) {
         return false;
     }
 
-    return pipelineEstado(
-        $phone,
-        function (array $state) use ($resumen): array {
-            $coincide =
-                ($state['fase'] ?? '') ===
-                    'pendiente_confirmacion' &&
-                isset($state['resumen_hash']) &&
-                hash_equals(
-                    $state['resumen_hash'],
-                    hash('sha256', $resumen)
-                );
+    return pipelineEstado($phone, static function (array $state) use ($resumen, $version, $metaId): array {
+        if (($state['fase'] ?? '') !== 'pendiente_confirmacion' ||
+            ($state['resumen_version'] ?? null) !== $version ||
+            !hash_equals($state['resumen_hash'], hash('sha256', $resumen))) {
+            return ['guardar' => false, 'resultado' => false];
+        }
 
-            if (!$coincide) {
-                return [
-                    'guardar' => false,
-                    'resultado' => false
-                ];
+        $envio = $state['envio'] ?? null;
+        $metaHash = hash('sha256', $metaId);
+        if ($envio !== null) {
+            return ['guardar' => false, 'resultado' => $envio['meta_hash'] === $metaHash];
+        }
+
+        $state['envio'] = ['meta_hash' => $metaHash, 'aceptado_en' => time()];
+        return ['guardar' => true, 'estado' => $state, 'resultado' => true];
+    });
+}
+
+function tipoConfirmacionLead(string $texto): ?string
+{
+    $texto = preg_replace('/[.!]$/u', '', mb_strtolower(trim($texto)));
+    if (str_starts_with($texto, '¡')) {
+        $texto = substr($texto, strlen('¡'));
+    }
+    if ($texto === mb_strtolower(SOTO_LEAD_CONFIRMACION)) {
+        return 'comando';
+    }
+    if (in_array($texto, ['sí', 'si', 'correcto', 'confirmo', 'de acuerdo', 'sí, de acuerdo', 'sí, confirmo'], true)) {
+        return 'afirmacion';
+    }
+    $expresa = '/^(?:sí,? )?confirmo(?: los datos| que los datos son correctos)? y autorizo' .
+        '(?: el uso de mis datos| que uséis mis datos)?(?: para gestionar (?:mi|la|esta) propuesta)?$/u';
+    if (preg_match($expresa, $texto)) {
+        return 'expresa';
+    }
+    return null;
+}
+
+function evidenciaConfirmacionLead(array $state, array $mensaje, string $tipo, string $texto): ?array
+{
+    $envio = $state['envio'] ?? null;
+    if ($envio === null) {
+        return null;
+    }
+    $contexto = $mensaje['context_id'] ?? null;
+    $id = $mensaje['message_id'] ?? null;
+    $fecha = $mensaje['timestamp_meta'] ?? null;
+    $citaResumen = is_string($contexto) && hash_equals($envio['meta_hash'], hash('sha256', $contexto));
+    if (($contexto !== null && !$citaResumen) || (!$citaResumen && (!empty($state['turno_intermedio']) || !empty($mensaje['orden_ambiguo'])))) {
+        return null;
+    }
+    // En WhatsApp el sello temporal tiene resolución de un segundo.
+    if ($id !== null && (!$citaResumen || $fecha !== null) &&
+        ((!is_string($fecha) || !ctype_digit($fecha)) ||
+        (int) $fecha < $envio['aceptado_en'] + ($citaResumen ? 0 : 1) ||
+        (int) $fecha > time() + 60)) {
+        return null;
+    }
+    return [
+        'version' => $state['resumen_version'],
+        'resumen_hash' => $state['resumen_hash'],
+        'politica' => SOTO_LEAD_PRIVACIDAD,
+        'meta_salida_hash' => $envio['meta_hash'],
+        'meta_aceptado_en' => gmdate('c', $envio['aceptado_en']),
+        'meta_entrada_hash' => is_string($id) ? hash('sha256', $id) : null,
+        'meta_entrada_en' => $fecha !== null ? gmdate('c', (int) $fecha) : null,
+        'respuesta_hash' => hash('sha256', $texto),
+        'tipo' => $tipo,
+        'confirmado_en' => gmdate('c'),
+    ];
+}
+
+/** Publicación recuperable. La evidencia se guarda en el pipeline antes de escribir el lead. */
+function finalizarSolicitudLead(string $phone, ?string $mensajeHash, ?string $solicitudId): array
+{
+    return pipelineEstado($phone, static function (array $state) use ($phone, $mensajeHash, $solicitudId): array {
+        if (!in_array($state['fase'] ?? '', ['confirmando', 'registrado'], true) ||
+            !isset($state['solicitud_id'], $state['evidencia']) ||
+            ($solicitudId !== null && $state['solicitud_id'] !== $solicitudId) ||
+            ($mensajeHash !== null && ($state['ultimo_turno']['id'] ?? null) !== $mensajeHash)) {
+            throw new RuntimeException('No hay una confirmación verificable');
+        }
+        if ($state['fase'] === 'registrado') {
+            $lead = recuperarLeadSolicitud($phone, $state['solicitud_id'], $state['evidencia']);
+        } else {
+            $validacion = validarLeadExtraido($state['datos'] + ['solicita_propuesta' => true], true, true);
+            if (!$validacion['valido']) {
+                throw new RuntimeException('El borrador confirmado no es válido');
             }
-
-            $state['envio_aceptado'] = true;
-            $state['envio_aceptado_en'] = time();
-
+            $lead = guardarLead($phone, $state['datos'] + [
+                'confirmado' => true,
+                'consentimiento' => true,
+                'evidencia' => $state['evidencia'],
+            ], $state['solicitud_id']);
+            $state['fase'] = 'registrado';
+            $state['lead_id'] = $lead['id'];
+            unset($state['datos'], $state['envio'], $state['turno_intermedio']);
             return [
                 'guardar' => true,
                 'estado' => $state,
-                'resultado' => true
+                'resultado' => respuestaRegistroLead($lead['id']),
             ];
         }
-    );
+        return ['guardar' => false, 'resultado' => respuestaRegistroLead($lead['id'])];
+    });
 }
 
-/**
- * Genera un nuevo resumen después de una corrección.
- */
-function construirResumenLead(array $datos): string
+function respuestaRegistroLead(string $id): array
 {
-    return
-        "Revisa los datos de tu solicitud:\n\n" .
-        "Nombre: {$datos['nombre']}\n" .
-        "Negocio: {$datos['negocio']}\n" .
-        "Email: {$datos['email']}\n" .
-        "Necesidad: {$datos['necesidad']}\n\n" .
-        "Utilizaremos estos datos para atender tu " .
-        "solicitud y contactar contigo por email.\n" .
-        "Consulta nuestra política de privacidad " .
-        "en https://soto-digital.com/.\n\n" .
-        "Si todo es correcto y aceptas que utilicemos " .
-        "estos datos para gestionar tu solicitud, " .
-        "responde exactamente:\n\n" .
-        "CONFIRMAR PROPUESTA\n\n" .
-        "Para cancelar, responde CANCELAR PROPUESTA.";
-}
-
-/**
- * Procesa un mensaje del cliente relacionado
- * con una solicitud pendiente.
- */
-function procesarConfirmacionLead(
-    string $phone,
-    string $textoCliente
-): array {
-    $texto = trim($textoCliente);
-
-    if ($texto === '') {
-        return [
-            'estado' => 'sin_accion',
-            'mensaje' => ''
-        ];
-    }
-
-    return pipelineEstado(
-        $phone,
-        function (array $state) use ($phone, $texto): array {
-
-            $fase = $state['fase'] ?? '';
-
-            // Cancelación explícita
-            if ($texto === 'CANCELAR PROPUESTA') {
-                if ($fase !== 'pendiente_confirmacion') {
-                    return [
-                        'guardar' => false,
-                        'resultado' => [
-                            'estado' => 'sin_borrador',
-                            'mensaje' =>
-                                'No hay una solicitud pendiente.'
-                        ]
-                    ];
-                }
-
-                return [
-                    'guardar' => true,
-                    'estado' => [
-                        'fase' => 'cancelado',
-                        'cancelado_en' => time()
-                    ],
-                    'resultado' => [
-                        'estado' => 'cancelado',
-                        'mensaje' =>
-                            'Solicitud cancelada. No se ha ' .
-                            'registrado ningún nuevo lead.'
-                    ]
-                ];
-            }
-
-            if ($fase === 'registrado') {
-                return [
-                    'guardar' => false,
-                    'resultado' => [
-                        'estado' => 'registrado',
-                        'mensaje' =>
-                            'La solicitud ya está registrada.'
-                    ]
-                ];
-            }
-
-            if ($fase !== 'pendiente_confirmacion') {
-                return [
-                    'guardar' => false,
-                    'resultado' => [
-                        'estado' => 'sin_borrador',
-                        'mensaje' =>
-                            'No hay una solicitud pendiente.'
-                    ]
-                ];
-            }
-
-            $creado = (int) ($state['creado_en'] ?? 0);
-
-            if (
-                $creado <= 0 ||
-                time() - $creado > SOTO_LEAD_TTL
-            ) {
-                return [
-                    'guardar' => true,
-                    'estado' => ['fase' => 'caducado'],
-                    'resultado' => [
-                        'estado' => 'caducado',
-                        'mensaje' =>
-                            'La solicitud ha caducado.'
-                    ]
-                ];
-            }
-
-            // Confirmación exacta
-            if ($texto === 'CONFIRMAR PROPUESTA') {
-
-                if (
-                    ($state['envio_aceptado'] ?? false)
-                    !== true
-                ) {
-                    return [
-                        'guardar' => false,
-                        'resultado' => [
-                            'estado' => 'envio_no_confirmado',
-                            'mensaje' =>
-                                'Todavía no podemos confirmar ' .
-                                'el envío del resumen.'
-                        ]
-                    ];
-                }
-
-                $validacion = validarLeadExtraido(
-                    $state['datos'] ?? [],
-                    true,
-                    true
-                );
-
-                if (!$validacion['valido']) {
-                    return [
-                        'guardar' => false,
-                        'resultado' => [
-                            'estado' => 'no_valido',
-                            'errores' =>
-                                $validacion['errores']
-                        ]
-                    ];
-                }
-
-                // Drafts already open during rollout have no request ID.
-                $solicitudId = $state['solicitud_id'] ?? substr(hash(
-                    'sha256',
-                    $phone . ':' . $creado . ':' . ($state['resumen_hash'] ?? '')
-                ), 0, 32);
-                $lead = guardarLead(
-                    $phone,
-                    array_merge(
-                        $validacion['datos'],
-                        [
-                            'confirmado' => true,
-                            'consentimiento' => true
-                        ]
-                    ),
-                    $solicitudId
-                );
-
-                return [
-                    'guardar' => true,
-                    'estado' => [
-                        'fase' => 'registrado',
-                        'lead_id' => $lead['id'],
-                        'registrado_en' => time()
-                    ],
-                    'resultado' => [
-                        'estado' => 'registrado',
-                        'mensaje' =>
-                            '¡Gracias! Tu solicitud está ' .
-                            'registrada. Soto Digital ' .
-                            'revisará tus necesidades ' .
-                            'para preparar la propuesta.'
-                    ]
-                ];
-            }
-
-            // Correcciones con un formato controlado:
-            // CORREGIR EMAIL: nuevo@example.com
-            if (preg_match(
-                '/^CORREGIR (NOMBRE|NEGOCIO|EMAIL|NECESIDAD):\s*(.+)$/ui',
-                $texto,
-                $matches
-            )) {
-                $campo = mb_strtolower($matches[1]);
-                $nuevoValor = trim($matches[2]);
-
-                $limites = [
-                    'nombre' => 160,
-                    'negocio' => 200,
-                    'email' => 254,
-                    'necesidad' => 2000
-                ];
-
-                if (
-                    $nuevoValor === '' ||
-                    mb_strlen($nuevoValor) > $limites[$campo]
-                ) {
-                    return [
-                        'guardar' => false,
-                        'resultado' => [
-                            'estado' => 'correccion_invalida',
-                            'mensaje' =>
-                                'El dato está vacío o es demasiado largo.'
-                        ]
-                    ];
-                }
-
-                if (
-                    $campo === 'email' &&
-                    !filter_var(
-                        $nuevoValor,
-                        FILTER_VALIDATE_EMAIL
-                    )
-                ) {
-                    return [
-                        'guardar' => false,
-                        'resultado' => [
-                            'estado' => 'correccion_invalida',
-                            'mensaje' =>
-                                'El correo electrónico no es válido.'
-                        ]
-                    ];
-                }
-
-                $datos = $state['datos'];
-                $datos[$campo] = $nuevoValor;
-
-                $resumen = construirResumenLead($datos);
-
-                $state['datos'] = $datos;
-                $state['resumen_hash'] = hash(
-                    'sha256',
-                    $resumen
-                );
-
-                // Una corrección invalida el envío anterior.
-                $state['envio_aceptado'] = false;
-                unset($state['envio_aceptado_en']);
-
-                return [
-                    'guardar' => true,
-                    'estado' => $state,
-                    'resultado' => [
-                        'estado' => 'corregido',
-                        'mensaje' => $resumen
-                    ]
-                ];
-            }
-
-            return [
-                'guardar' => false,
-                'resultado' => [
-                    'estado' => 'sin_accion',
-                    'mensaje' =>
-                        'Puedes corregir tus datos, ' .
-                        'confirmar o cancelar la solicitud.'
-                ]
-            ];
-        }
-    );
+    return respuestaSolicitud(
+        'registrado',
+        'Gracias. Tu solicitud está registrada. El equipo de Soto Digital revisará tus necesidades ' .
+        'para preparar la propuesta y contactará contigo preferentemente por correo.'
+    ) + ['lead_id' => $id];
 }

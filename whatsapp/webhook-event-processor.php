@@ -217,6 +217,10 @@ function procesarEventoWebhook(array $payload): array
                 $messageId = $message['id'] ?? null;
                 $texto = $message['text']['body'] ?? null;
                 $timestamp = $message['timestamp'] ?? null;
+                $contextId = $message['context']['id'] ?? null;
+                if (!is_string($contextId) || !str_starts_with($contextId, 'wamid.') || strlen($contextId) > 512) {
+                    $contextId = null;
+                }
 
                 if (
                     !is_string($telefono) ||
@@ -237,9 +241,8 @@ $estado = sotoEncolarMensajeSeguro(
     $telefono,
     $messageId,
     $texto,
-    is_string($timestamp)
-        ? $timestamp
-        : null
+    is_string($timestamp) ? $timestamp : null,
+    $contextId
 );
 
 

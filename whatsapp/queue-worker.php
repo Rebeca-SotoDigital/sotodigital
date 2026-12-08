@@ -38,7 +38,7 @@ function guardarEstadoCola(
     try {
         chmod($temporal, 0600);
 
-        if (file_put_contents($temporal, $json) === false) {
+        if (file_put_contents($temporal, $json) !== strlen($json)) {
             throw new RuntimeException(
                 'No se pudo escribir el estado'
             );
@@ -60,21 +60,9 @@ function guardarEstadoCola(
 function procesarColaWhatsApp(
     callable $transportador,
     int $limite = 10,
-    ?callable $generadorRespuesta = null
+    ?callable $generadorRespuesta = null,
+    ?callable $transporteClaude = null
 ): array {
-    
-$generadorRespuesta ??= static function (
-    string $telefono,
-    string $texto
-): array {
-    return responderAlCliente(
-        $telefono,
-        $texto,
-        false
-    );
-};
-
-
     $directorio = sotoQueueDirectory();
 
     // Evitar dos trabajadores simultáneos.
@@ -95,17 +83,18 @@ $generadorRespuesta ??= static function (
         'omitidos' => 0
     ];
 
-    try {
-        if (!flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new RuntimeException(
-                'Ya existe un trabajador en ejecución'
-            );
-        }
+    if (!flock($lock, LOCK_EX | LOCK_NB, $ocupado)) {
+        fclose($lock);
+        if ($ocupado) return $resumen + ['ocupado' => true];
+        throw new RuntimeException('No se pudo adquirir el bloqueo');
+    }
 
-        
-        // Seleccionar únicamente el primer mensaje
-        // no resuelto de cada cliente.
+    try {
+        // Seleccionar únicamente el primer mensaje no resuelto de cada cliente.
         $plan = planificarColaWhatsApp();
+        $invalidos = (int)($plan['registros_invalidos'] ?? 0);
+        $resumen['revision'] += $invalidos;
+        if ($invalidos > 0) error_log('SOTO_AGENT_QUEUE: invalid_records=' . $invalidos);
 
         $archivos = $plan['elegibles'];
 
@@ -140,6 +129,7 @@ $generadorRespuesta ??= static function (
             $telefono = $registro['telefono'] ?? '';
             $messageId = $registro['message_id'] ?? '';
             $texto = $registro['texto'] ?? '';
+            $ordenAmbiguo = isset($plan['orden_ambiguo'][$archivo]);
 
             $registro['estado'] = 'procesando';
             $registro['intentos'] =
@@ -158,13 +148,28 @@ $resultado = procesarMensajeProtegido(
         $messageId,
         $texto,
         $transportador,
-        $generadorRespuesta
+        $generadorRespuesta,
+        $transporteClaude,
+        $registro,
+        $ordenAmbiguo
     ): array {
         // 1. Obtener la respuesta comercial.
-        $respuesta = $generadorRespuesta(
-            $telefono,
-            $texto
-        );
+        try {
+            $respuesta = $generadorRespuesta === null
+                ? responderAlCliente($telefono, $texto, false, [
+                    'message_id' => $messageId,
+                    'timestamp_meta' => $registro['timestamp_meta'] ?? null,
+                    'context_id' => $registro['context_id'] ?? null,
+                    'orden_ambiguo' => $ordenAmbiguo,
+                ], $transporteClaude)
+                : $generadorRespuesta($telefono, $texto);
+        } catch (RegistroSolicitudNoDisponible | AlmacenamientoPipelineNoDisponible | ExtraccionClaudeTemporal $e) {
+            if ($generadorRespuesta !== null || $registro['intentos'] >= 3 ||
+                file_exists(sotoJournalDir() . '/' . hash('sha256', $messageId) . '.json')) {
+                throw $e;
+            }
+            return ['reintentar_antes_de_envio' => true];
+        }
 
         if (!is_array($respuesta)) {
             throw new RuntimeException(
@@ -229,25 +234,22 @@ return ['ok' => true];
     }
 );
 
-                $correcto =
-                    ($resultado['estado'] ?? '') ===
-                    'completado';
-
-                
-$registro['estado'] = $correcto
-    ? 'completado'
-    : 'revision';
-
-if ($correcto) {
-    $resumen['completados']++;
-} else {
-    $resumen['revision']++;
-}
-
+                $estado = $resultado['estado'] ?? '';
+                if ($estado === 'reintento_local') {
+                    $registro['estado'] = 'pendiente';
+                    $resumen['omitidos']++;
+                } elseif ($estado === 'completado') {
+                    $registro['estado'] = 'completado';
+                    $resumen['completados']++;
+                } else {
+                    $registro['estado'] = 'revision';
+                    $resumen['revision']++;
+                }
 
             } catch (Throwable $e) {
                 $registro['estado'] = 'revision';
                 $resumen['revision']++;
+                error_log('SOTO_AGENT_QUEUE: item_review=' . get_class($e));
             }
 
             $registro['actualizado_en'] = gmdate('c');

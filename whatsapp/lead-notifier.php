@@ -8,11 +8,19 @@ function sotoEstadoNotificacion(string $path, array $estado): void
     $tmp = tempnam(dirname($path), '.notify-');
     if ($tmp === false) { throw new RuntimeException('Error creando archivo temporal'); }
     try {
-        chmod($tmp, 0600);
+        if (!chmod($tmp, 0600)) { throw new RuntimeException('Error protegiendo la notificación'); }
         $json = json_encode($estado, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        if (file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, $path)) {
-            throw new RuntimeException('Error guardando estado de notificación');
+        $handle = fopen($tmp, 'wb');
+        if ($handle === false) { throw new RuntimeException('Error abriendo estado de notificación'); }
+        try {
+            if (fwrite($handle, $json) !== strlen($json) || !fflush($handle) ||
+                (function_exists('fsync') && !fsync($handle))) {
+                throw new RuntimeException('Error guardando estado de notificación');
+            }
+        } finally {
+            fclose($handle);
         }
+        if (!rename($tmp, $path)) { throw new RuntimeException('Error publicando estado de notificación'); }
     } finally {
         if (is_file($tmp)) { unlink($tmp); }
     }
@@ -44,20 +52,33 @@ function sotoSincronizarUnLead(array $config, ?callable $contacto = null, ?calla
         if (!flock($bloqueo, LOCK_EX | LOCK_NB)) { return 'ocupado'; }
         $archivos = glob($leads . '/*.json') ?: [];
         sort($archivos, SORT_STRING);
+        $hayEstadoCorrupto = false;
         foreach ($archivos as $archivo) {
             $lead = json_decode((string) file_get_contents($archivo), true);
             if (!is_array($lead) || ($lead['confirmado'] ?? false) !== true || ($lead['consentimiento'] ?? false) !== true) {
                 continue;
             }
-            // Evita importar automáticamente antiguos contactos de prueba.
+            // Los leads de prueba históricos no se distinguen de otros registros
+            // del esquema anterior. Solo sincronizar automáticamente el esquema nuevo.
+            $cliente = $lead['cliente_id'] ?? null;
+            $solicitud = $lead['solicitud_id'] ?? null;
+            $evidencia = $lead['evidencia'] ?? null;
+            if (!is_string($cliente) || !preg_match('/^[a-f0-9]{64}$/D', $cliente) ||
+                !is_string($solicitud) || !preg_match('/^[a-f0-9]{32}$/D', $solicitud) ||
+                !is_array($evidencia) || ($lead['creado_en'] ?? null) !== ($evidencia['confirmado_en'] ?? null)) {
+                continue;
+            }
             $creado = strtotime((string) ($lead['creado_en'] ?? ''));
             $inicio = strtotime((string) ($config['brevo_start_at'] ?? ''));
             if ($creado === false || $inicio === false || $creado < $inicio) { continue; }
-            $id = (string) ($lead['id'] ?? '');
-            if (!preg_match('/^[a-f0-9]{64}$/', $id) || basename($archivo) !== $id . '.json') { continue; }
+            $id = hash('sha256', $cliente . ':' . $solicitud);
+            if (($lead['id'] ?? null) !== $id || basename($archivo) !== $id . '.json') { continue; }
             $path = $notificaciones . '/' . $id . '.json';
             $estado = is_file($path) ? json_decode((string) file_get_contents($path), true) : [];
-            if (!is_array($estado)) { return 'revision'; }
+            if (!is_array($estado)) {
+                $hayEstadoCorrupto = true;
+                continue;
+            }
             $fase = $estado['fase'] ?? 'nuevo';
             if (in_array($fase, ['completado', 'contacto_revision', 'email_revision', 'email_enviando'], true)) { continue; }
             if ($fase === 'nuevo') {
@@ -86,7 +107,7 @@ function sotoSincronizarUnLead(array $config, ?callable $contacto = null, ?calla
                 return 'completado';
             }
         }
-        return 'sin_pendientes';
+        return $hayEstadoCorrupto ? 'revision' : 'sin_pendientes';
     } finally {
         flock($bloqueo, LOCK_UN);
         fclose($bloqueo);

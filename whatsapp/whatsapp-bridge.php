@@ -173,7 +173,9 @@ function ejecutarWhatsAppBridge(
         $marcado = marcarResumenAceptado(
             $telefono,
             $texto,
-            true
+            true,
+            $resultadoControlador['resumen_version'] ?? null,
+            $messageId
         );
 
         if (!$marcado) {

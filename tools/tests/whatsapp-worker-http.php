@@ -90,9 +90,13 @@ try {
     [$status, $body] = $request('POST', $token, 'config');
     $diagnostic = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     whatsapp_http_check($status === 200 && $diagnostic['modo'] === 'diagnostico_sin_envios' &&
-        $diagnostic['configuracion']['carpeta_existe'] === false && !file_exists($base . '/missing'), 'Diagnostic must report missing storage without creating it');
-    [$status, , $logs] = $request('POST', $token);
-    whatsapp_http_check($status === 503 && str_contains($logs, 'storage_path_not_found'), 'Missing folder must cause a useful private error');
+        $diagnostic['configuracion']['carpeta_existe'] === false &&
+        $diagnostic['versiones_sha256']['queue-worker.php'] === hash_file('sha256', $public . '/queue-worker.php') &&
+        !array_key_exists('whatsapp-config.php', $diagnostic['versiones_sha256']) &&
+        !file_exists($base . '/missing'), 'Diagnostic must report missing storage without creating it');
+    [$status, $body, $logs] = $request('POST', $token);
+    whatsapp_http_check($status === 503 && $body === 'WORKER_UNAVAILABLE: storage_path_not_found' &&
+        str_contains($logs, 'storage_path_not_found'), 'Missing folder must cause a useful private error');
     $save(array_replace($config, ['agent_live_send' => false]));
     [$status, , $logs] = $request('POST', $token);
     whatsapp_http_check($status === 503 && str_contains($logs, 'live_send_disabled'), 'Disabled live sends must stop the worker');
@@ -100,6 +104,36 @@ try {
     $save($config);
     [$status, $body] = $request('POST', $token);
     whatsapp_http_check($status === 200 && $body === 'OK: 1 completados; 0 en revisión', 'Normal job did not reach queue fixture');
+    file_put_contents($public . '/queue-worker.php', '<?php function procesarColaWhatsApp($sender, $limit) {
+        return ["completados" => 0, "revision" => 0, "ocupado" => true];
+    }');
+    [$status, $body] = $request('POST', $token);
+    whatsapp_http_check($status === 200 && str_contains($body, 'trabajador ocupado'), 'Overlap must not return 503');
+
+    file_put_contents($public . '/queue-worker.php', '<?php function fixtureBrokenWorker( {');
+    [$status, $body, $logs] = $request('POST', $token);
+    whatsapp_http_check($status === 503 && $body === 'WORKER_UNAVAILABLE: queue_parse_error' &&
+        str_contains($logs, 'queue_parse_error'), 'Broken deployed queue PHP should identify the failing stage');
+
+    foreach (['queue-order.php', 'queue-storage.php', 'webhook-event-processor.php'] as $file) {
+        copy($root . '/whatsapp/' . $file, $public . '/' . $file);
+    }
+    $queuePath = $base . '/private/queue';
+    $brokenQueuePath = $queuePath . '/' . hash('sha256', 'wamid.diagnostic-fixture') . '.json';
+    file_put_contents($brokenQueuePath, '{invalid');
+    $leadId = str_repeat('a', 64);
+    file_put_contents($base . '/private/leads/' . $leadId . '.json', json_encode([
+        'id' => $leadId, 'confirmado' => true, 'consentimiento' => true,
+        'creado_en' => '2026-12-08T14:00:00Z', 'email' => 'private-test@example.invalid'
+    ], JSON_THROW_ON_ERROR));
+    [$status, $body] = $request('POST', $token, 'config');
+    $diagnostic = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+    whatsapp_http_check($status === 200 && !$diagnostic['salidas']['notificador_activo'] &&
+        $diagnostic['salidas']['ultimo_lead_confirmado']['fecha_utc'] === '2026-12-08T14:00:00+00:00' &&
+        $diagnostic['cola']['estado'] === 'legible' && $diagnostic['cola']['registros_invalidos'] === 1 &&
+        file_get_contents($brokenQueuePath) === '{invalid' &&
+        !str_contains($body, 'private-test@example.invalid') && !str_contains($body, $leadId),
+        'Delivery diagnostic did not report the last lead privately');
     echo "PASS: WhatsApp preflight, broken PHP config, protected diagnostics, storage checks and normal worker execution.\n";
 } finally {
     $contents = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 define('CAMPAIGN_TEST_HARNESS', true);
 require_once __DIR__ . '/../../includes/campaign-worker.php';
-require_once __DIR__ . '/../../whatsapp/conversation-controller.php';
+require_once __DIR__ . '/../../whatsapp/queue-worker.php';
 require_once __DIR__ . '/../../whatsapp/brevo-opportunities.php';
 require_once __DIR__ . '/../../whatsapp/lead-notifier.php';
 
@@ -115,6 +115,9 @@ $settings = [
     'BREVO_OPPORTUNITY_WHATSAPP_ENABLED' => '0',
     'BREVO_OPPORTUNITY_WHATSAPP_START_UTC' => gmdate('Y-m-d\TH:i:s\Z', time() - 60),
     'BREVO_OPPORTUNITY_WHATSAPP_ORIGIN_OPTION' => 'test-whatsapp',
+    'SOTO_QUEUE_DIR' => $directory . '/queue',
+    'SOTO_EVENTS_DIR' => $directory . '/events',
+    'SOTO_JOURNAL_DIR' => $directory . '/journal',
     'SOTO_CONVERSATIONS_DIR' => $directory . '/conversations',
     'SOTO_PIPELINE_DIR' => $directory . '/pipeline',
     'SOTO_LEADS_DIR' => $directory . '/leads',
@@ -171,34 +174,105 @@ try {
     $verifyCard($mock['posts'][0], 'test-web', 'Solicitud Web ' . $web);
 
     $phone = '34999998888';
-    $extract = static fn(string $need) => static fn() => [
-        'nombre' => 'Laura', 'negocio' => $need === 'Campaña publicitaria' && brevo_opportunity_enriched() ? '' : 'Negocio de prueba',
-        'email' => 'internal@example.invalid',
-        'necesidad' => $need, 'solicita_propuesta' => true
-    ];
-    $propose = static fn(string $need) => responderAlCliente($phone, 'SOLICITAR PROPUESTA', true, $extract($need));
-    $confirm = static fn() => responderAlCliente($phone, 'CONFIRMAR PROPUESTA');
-    $first = $propose('Página web');
-    check($first['estado'] === 'pendiente_confirmacion' && $confirm()['estado'] === 'envio_no_confirmado', 'Agent confirmed without accepted summary');
-    check(marcarResumenAceptado($phone, $first['respuesta'], true), 'Meta simulated acceptance failed');
-    check($confirm()['estado'] === 'registrado', 'Agent did not save authorized request');
+    $replyId = $reply = '';
+    $sequence = 0;
+    $meta = static function (string $to, string $text) use (&$replyId, &$reply, &$sequence): array {
+        $reply = $text;
+        $replyId = 'wamid.outbound-fixture-' . $sequence;
+        return ['http_status' => 200, 'body' => json_encode(['messages' => [['id' => $replyId]]], JSON_THROW_ON_ERROR)];
+    };
+    $turn = static function (string $text, string $intent, array $fields = [], ?string $context = null) use ($phone, $meta, &$reply, &$sequence): string {
+        $id = 'wamid.inbound-fixture-' . ++$sequence;
+        $message = ['from' => $phone, 'id' => $id, 'text' => ['body' => $text], 'type' => 'text', 'timestamp' => (string)time()];
+        if ($context !== null) $message['context'] = ['id' => $context];
+        $event = ['object' => 'whatsapp_business_account', 'entry' => [['changes' => [[
+            'field' => 'messages', 'value' => ['messages' => [$message]],
+        ]]]]];
+        check(procesarEventoWebhook($event)['encolados'] === 1, 'Webhook did not queue the message');
+        check(procesarEventoWebhook($event)['duplicados'] === 1, 'Webhook accepted the same message twice');
+        $extract = static fn(array $payload) => ['content' => [[
+            'type' => 'tool_use', 'name' => 'extraer_datos_comerciales',
+            'input' => ['intencion' => $intent, 'tema' => 'general'] + $fields,
+        ]]];
+        $result = procesarColaWhatsApp($meta, 1, null, $extract);
+        check($result['completados'] === 1, 'Worker did not process the v2 message: ' . $id);
+        return $reply;
+    };
+    $attemptId = 'wamid.inbound-transient-fixture';
+    check(sotoEncolarMensajeSeguro('34999996666', $attemptId, 'Hola', (string)time()) === 'encolado', 'Could not queue transient fixture');
+    $tempFailure = static function (): never { throw new ExtraccionClaudeTemporal('Fixture'); };
+    $result = procesarColaWhatsApp($meta, 1, null, $tempFailure);
+    $transientPath = sotoQueueDirectory() . '/' . hash('sha256', $attemptId) . '.json';
+    $transientRecord = json_decode(file_get_contents($transientPath), true, 512, JSON_THROW_ON_ERROR);
+    check($result['omitidos'] === 1 && $reply === '' && $transientRecord['estado'] === 'pendiente',
+        'Temporary classifier failure did not leave the message pending without sending');
+    $result = procesarColaWhatsApp($meta, 1, null, static fn() => ['content' => [[
+        'type' => 'tool_use', 'name' => 'extraer_datos_comerciales',
+        'input' => ['intencion' => 'informacion', 'tema' => 'saludo'],
+    ]]]);
+    check($result['completados'] === 1, 'Pending message was not processed after the provider recovered');
+    $corruptPath = sotoQueueDirectory() . '/' . hash('sha256', 'wamid.corrupt-fixture') . '.json';
+    file_put_contents($corruptPath, '{"estado":');
+    $badOwner = '34999995555';
+    $inconsistentPath = sotoQueueDirectory() . '/' . hash('sha256', 'wamid.inconsistent-fixture') . '.json';
+    file_put_contents($inconsistentPath, json_encode(['telefono' => $badOwner, 'message_id' => 'wamid.inconsistent-fixture', 'estado' => 'invalid'], JSON_THROW_ON_ERROR));
+    check(sotoEncolarMensajeSeguro($badOwner, 'wamid.blocked-fixture', 'Hola', (string)time()) === 'encolado', 'Could not queue owned fixture');
+    $plan = planificarColaWhatsApp();
+    check($plan['registros_invalidos'] === 2 && $plan['total_bloqueados'] === 1 && $plan['total_elegibles'] === 0,
+        'Invalid records should be reported and block only an identifiable owner');
+    $salesQuestion = $turn('Aumentar mis ventas', 'informacion');
+    check(str_contains($salesQuestion, 'Qué vendes') && file_get_contents($corruptPath) === '{"estado":',
+        'Corrupt queue record interrupted healthy conversations or was modified');
+    check(str_contains($turn('Ya te lo he dicho', 'informacion'), 'ya me dijiste que quieres aumentar las ventas'),
+        'The reminder did not use the already stated goal');
+    check(str_contains($turn('Quiero aparecer en Google para que me llamen para pedir cita', 'informacion'), 'enlace a tu ficha'),
+        'A search question repeated a web design question');
+
+    // Keep the remaining lead test isolated from the deliberate bad queue fixtures.
+    unlink($corruptPath);
+    unlink($inconsistentPath);
+    unlink(sotoQueueDirectory() . '/' . hash('sha256', 'wamid.blocked-fixture') . '.json');
+
+    check(!str_contains($turn('Sí', 'informacion'), 'solicitud está registrada'), 'Bare yes registered an unsolicited request');
+    $firstQuestion = $turn('Quiero presupuesto para Página web.', 'propuesta', ['necesidad' => 'página web']);
+    check(str_contains($firstQuestion, 'Cómo se llama tu negocio'), 'The qualification skipped the business name');
+    $businessQuestion = $turn('Soy Laura de Negocio de prueba. Me dedico a la venta de flores.', 'datos', [
+        'nombre' => 'LAURA', 'negocio' => 'Negocio de prueba', 'actividad' => 'venta de flores',
+    ]);
+    check(str_contains($businessQuestion, 'Tienes página web') && !str_contains($businessQuestion, 'se dedica'),
+        'The qualification skipped the website or repeated the business activity');
+    check(str_contains($turn('No', 'informacion'), 'Qué servicio necesitas'), 'No website must continue to service qualification');
+    check(str_contains($turn('Diseño web', 'datos', ['servicio' => 'Diseño web']), 'más visibilidad'), 'The qualification skipped the objective');
+    check(str_contains($turn('Más visibilidad', 'datos', ['objetivo' => 'Más visibilidad']), 'A qué correo'), 'The qualification repeated the name');
+    $first = $turn('internal@example.invalid', 'informacion');
+    check(str_contains($first, 'autorizas que los usemos') && str_contains($first, 'Actividad: venta de flores') &&
+        str_contains($first, 'Web actual: Sin web') && str_contains($first, 'Servicio solicitado: Diseño web') &&
+        str_contains($first, 'Objetivo: Más visibilidad'), 'Authorization summary lost business qualification');
+    $summaryId = $replyId;
+    check(str_contains($turn('Sí', 'informacion', [], 'wamid.unrelated'), 'responde al último resumen'), 'Wrong quoted message authorized a request');
+    check(str_contains($turn('Sí', 'informacion', [], $summaryId), 'solicitud está registrada'), 'Correct quoted authorization did not save the lead');
+    check(count(glob(leadDirectory() . '/*.json')) === 1, 'Expected one request');
     procesarOportunidadWhatsApp();
     check(count($readMock()['posts']) === 1, 'Disabled WhatsApp channel created a deal');
 
-    $historical = guardarLead('34999997777', $extract('Histórica')() + [
-        'confirmado' => true, 'consentimiento' => true
-    ], str_repeat('d', 32));
+    $historical = guardarLead('34999997777', [
+        'nombre' => 'Histórica', 'negocio' => 'Negocio histórico', 'email' => 'historic@example.invalid',
+        'necesidad' => 'Solicitud histórica', 'confirmado' => true, 'consentimiento' => true,
+    ]);
     $historical['creado_en'] = '2000-01-01T00:00:00+00:00';
     file_put_contents(leadDirectory() . '/' . $historical['id'] . '.json', json_encode($historical, JSON_THROW_ON_ERROR));
 
-    // Confirmed leads are the queue, including after a worker restart.
     putenv('BREVO_OPPORTUNITY_WHATSAPP_ENABLED=1');
     procesarOportunidadWhatsApp();
-    check($confirm()['estado'] === 'registrado', 'Repeated confirmation failed');
-    $second = $propose('Campaña publicitaria');
-    check($second['estado'] === 'pendiente_confirmacion', 'Same contact could not start a second request');
-    check(marcarResumenAceptado($phone, $second['respuesta'], true), 'Second summary acceptance failed');
-    check($confirm()['estado'] === 'registrado', 'Second distinct confirmation failed');
+    check(str_contains($turn('Sí', 'informacion', [], $summaryId), 'solicitud está registrada'), 'Repeated confirmation failed');
+    check(count(glob(leadDirectory() . '/*.json')) === 2, 'Repeated confirmation duplicated a lead');
+    $second = $turn('Quiero un presupuesto para Campaña publicitaria. Soy Laura, sin nombre, vendo plantas, sin web; necesito orientación y quiero reservas. internal@example.invalid', 'propuesta', [
+        'nombre' => 'Laura', 'negocio' => 'sin nombre', 'actividad' => 'vendo plantas', 'sitio_web' => 'sin web',
+        'servicio' => 'necesito orientación', 'objetivo' => 'quiero reservas', 'email' => 'internal@example.invalid',
+        'necesidad' => 'Campaña publicitaria',
+    ]);
+    check(str_contains($second, 'autorizas que los usemos'), 'Same contact could not start a second request');
+    check(str_contains($turn('Sí', 'informacion', [], $replyId), 'solicitud está registrada'), 'Second distinct confirmation failed');
     $writeMock(array_replace($readMock(), ['nextStatus' => 503, 'visible' => false]));
     procesarOportunidadWhatsApp();
     $queue = new PDO('sqlite:' . leadDirectory() . '/brevo-opportunities.sqlite');
@@ -232,9 +306,18 @@ try {
         'brevo_sender_email' => 'sender@example.invalid', 'lead_notification_email' => 'notify@example.invalid',
         'brevo_start_at' => $settings['BREVO_OPPORTUNITY_WHATSAPP_START_UTC'], 'agent_storage_dir' => $directory,
     ];
+    $contactRequests = [];
+    $contactHttp = static function ($url, $headers, $payload, $timeout, $method) use (&$contactRequests): array {
+        $contactRequests[] = $method;
+        return ['status' => 200, 'body' => ['id' => 42, 'listIds' => [], 'listUnsubscribed' => [6]]];
+    };
+    sotoBrevoGuardarContacto($notifierConfig, ['nombre' => 'Laura', 'email' => 'internal@example.invalid'], $contactHttp);
+    check($contactRequests === ['GET'], 'WhatsApp notifier re-added an unsubscribed contact');
+
     $contacts = $notices = [];
     $sync = static function ($config, $lead) use (&$contacts): void { $contacts[] = $lead['id']; };
     $notify = static function ($config, $lead) use (&$notices): string {
+        check(!empty($lead['actividad']) && !empty($lead['objetivo']), 'Business qualification was lost before notification');
         $notices[] = $lead['id'];
         return 'notice-' . count($notices);
     };

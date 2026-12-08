@@ -8,6 +8,10 @@ require_once __DIR__ . '/lead-store.php';
 const SOTO_LEAD_CONFIRMACION = 'CONFIRMAR PROPUESTA';
 const SOTO_LEAD_TTL = 48 * 60 * 60;
 
+final class AlmacenamientoPipelineNoDisponible extends RuntimeException
+{
+}
+
 /**
  * Directorio privado de borradores.
  * En producción se configurará fuera del directorio web.
@@ -24,23 +28,19 @@ function pipelineDirectory(): string
     if (!is_dir($dir) &&
         !mkdir($dir, 0700, true) &&
         !is_dir($dir)) {
-        throw new RuntimeException(
+        throw new AlmacenamientoPipelineNoDisponible(
             'No se pudo crear el directorio del pipeline'
         );
     }
 
     if (!is_writable($dir)) {
-        throw new RuntimeException(
+        throw new AlmacenamientoPipelineNoDisponible(
             'Directorio del pipeline no escribible'
         );
     }
 
     return $dir;
 }
-
-/**
- * Lee y actualiza el estado de un cliente con bloqueo.
- */
 
 /**
  * Lee y actualiza el pipeline bajo bloqueo.
@@ -73,14 +73,14 @@ function pipelineEstado(
     }
 
     if ($lock === false) {
-        throw new RuntimeException(
+        throw new AlmacenamientoPipelineNoDisponible(
             'No se pudo abrir el bloqueo del pipeline'
         );
     }
 
     try {
         if (!flock($lock, LOCK_EX)) {
-            throw new RuntimeException(
+            throw new AlmacenamientoPipelineNoDisponible(
                 'No se pudo bloquear el pipeline'
             );
         }
@@ -91,7 +91,7 @@ function pipelineEstado(
             $raw = file_get_contents($path);
 
             if ($raw === false || trim($raw) === '') {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'Pipeline vacío o ilegible'
                 );
             }
@@ -104,7 +104,7 @@ function pipelineEstado(
                     JSON_THROW_ON_ERROR
                 );
             } catch (JsonException $e) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'Pipeline corrupto',
                     0,
                     $e
@@ -112,7 +112,7 @@ function pipelineEstado(
             }
 
             if (!is_array($state)) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'Estado del pipeline inválido'
                 );
             }
@@ -124,7 +124,7 @@ function pipelineEstado(
             !is_array($result) ||
             !array_key_exists('resultado', $result)
         ) {
-            throw new RuntimeException(
+            throw new LogicException(
                 'Operación del pipeline inválida'
             );
         }
@@ -137,7 +137,7 @@ function pipelineEstado(
             !isset($result['estado']) ||
             !is_array($result['estado'])
         ) {
-            throw new RuntimeException(
+            throw new LogicException(
                 'Nuevo estado del pipeline inválido'
             );
         }
@@ -154,14 +154,14 @@ function pipelineEstado(
         );
 
         if ($temp === false) {
-            throw new RuntimeException(
+            throw new AlmacenamientoPipelineNoDisponible(
                 'No se pudo crear archivo temporal'
             );
         }
 
         try {
             if (!chmod($temp, 0600)) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'No se pudieron proteger los permisos'
                 );
             }
@@ -169,7 +169,7 @@ function pipelineEstado(
             $handle = fopen($temp, 'wb');
 
             if ($handle === false) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'No se pudo abrir el temporal'
                 );
             }
@@ -185,7 +185,7 @@ function pipelineEstado(
                     );
 
                     if ($n === false || $n === 0) {
-                        throw new RuntimeException(
+                        throw new AlmacenamientoPipelineNoDisponible(
                             'Escritura incompleta'
                         );
                     }
@@ -194,7 +194,7 @@ function pipelineEstado(
                 }
 
                 if (!fflush($handle)) {
-                    throw new RuntimeException(
+                    throw new AlmacenamientoPipelineNoDisponible(
                         'Error vaciando el búfer'
                     );
                 }
@@ -203,7 +203,7 @@ function pipelineEstado(
                     function_exists('fsync') &&
                     !fsync($handle)
                 ) {
-                    throw new RuntimeException(
+                    throw new AlmacenamientoPipelineNoDisponible(
                         'Error sincronizando el pipeline'
                     );
                 }
@@ -212,13 +212,13 @@ function pipelineEstado(
             }
 
             if (file_get_contents($temp) !== $json) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'Verificación de escritura fallida'
                 );
             }
 
             if (!rename($temp, $path)) {
-                throw new RuntimeException(
+                throw new AlmacenamientoPipelineNoDisponible(
                     'No se pudo publicar el pipeline'
                 );
             }
@@ -236,143 +236,3 @@ function pipelineEstado(
         fclose($lock);
     }
 }
-
-
-/**
- * Extrae los datos de la conversación y prepara
- * una solicitud pendiente de confirmación.
- */
-function pipelinePreparar(
-    string $phone,
-    array $historial,
-    ?callable $extraer = null
-): array {
-    $datos = ($extraer ?? 'extraerLead')($historial);
-
-    if (($datos['solicita_propuesta'] ?? false) !== true) {
-        return [
-            'estado' => 'sin_interes',
-            'mensaje' => 'El cliente no ha solicitado una propuesta.'
-        ];
-    }
-
-    $nombre = trim($datos['nombre'] ?? '');
-    $negocio = trim($datos['negocio'] ?? '');
-    $email = trim($datos['email'] ?? '');
-    $necesidad = trim($datos['necesidad'] ?? '');
-
-    $faltan = [];
-
-    if ($nombre === '' || mb_strlen($nombre) > 160) {
-        $faltan[] = 'nombre';
-    }
-
-    if (mb_strlen($negocio) > 200) {
-        $faltan[] = 'negocio';
-    }
-
-    if (
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($email) > 254
-    ) {
-        $faltan[] = 'email';
-    }
-
-    if (
-        $necesidad === '' ||
-        mb_strlen($necesidad) > 2000
-    ) {
-        $faltan[] = 'necesidad';
-    }
-
-    if ($faltan) {
-        return [
-            'estado' => 'incompleto',
-            'faltan' => $faltan,
-            'mensaje' => 'Faltan datos antes de pedir confirmación.'
-        ];
-    }
-
-    $borrador = [
-        'nombre' => $nombre,
-        'negocio' => $negocio,
-        'email' => $email,
-        'necesidad' => $necesidad,
-        'solicita_propuesta' => true
-    ];
-
-    $resumen =
-        "Perfecto. Vamos a preparar tu valoración gratuita.\n\n" .
-        "Estos son los datos de tu solicitud:\n\n" .
-        "Nombre: {$nombre}\n" .
-        "Negocio: {$negocio}\n" .
-        "Email: {$email}\n" .
-        "Necesidad: {$necesidad}\n\n" .
-        "Utilizaremos estos datos para atender tu " .
-        "solicitud y contactar contigo por email. " .
-        "Puedes consultar nuestra política de privacidad en " .
-        "https://soto-digital.com/.\n\n" .
-        "Si los datos son correctos y aceptas que los " .
-        "utilicemos para gestionar esta solicitud, " .
-        "responde exactamente:\n\n" .
-        SOTO_LEAD_CONFIRMACION . "\n\n" .
-        "Si necesitas corregir algo, indícanoslo.";
-
-    return pipelineEstado(
-        $phone,
-        function (array $state) use ($borrador, $resumen): array {
-            if (($state['fase'] ?? '') === 'pendiente_confirmacion') {
-                return [
-                    'guardar' => false,
-                    'resultado' => [
-                        'estado' => 'solicitud_existente',
-                        'mensaje' => 'Ya existe una solicitud pendiente.'
-                    ]
-                ];
-            }
-
-            return [
-                'guardar' => true,
-                'estado' => [
-                    'fase' => 'pendiente_confirmacion',
-                    'creado_en' => time(),
-                    'solicitud_id' => bin2hex(random_bytes(16)),
-                    'datos' => $borrador,
-                    'resumen_hash' => hash('sha256', $resumen),
-                    'envio_aceptado' => false
-                ],
-                'resultado' => [
-                    'estado' => 'pendiente_confirmacion',
-                    'mensaje' => $resumen
-                ]
-            ];
-        }
-    );
-}
-
-/**
- * Solo confirma un borrador ya presentado al cliente.
- * La integración de WhatsApp deberá comprobar que
- * el resumen fue realmente entregado antes de
- * aceptar la confirmación.
- */
-
-function pipelineConfirmar(
-    string $phone,
-    string $textoCliente
-): array {
-    if (trim($textoCliente) !== SOTO_LEAD_CONFIRMACION) {
-        return [
-            'estado' => 'sin_confirmacion',
-            'mensaje' => 'No se ha confirmado la propuesta.'
-        ];
-    }
-
-    require_once __DIR__ . '/lead-confirmation.php';
-
-    return procesarConfirmacionLead(
-        $phone,
-        trim($textoCliente)
-    );
-}
-
