@@ -25,7 +25,7 @@ function validarLeadExtraido(
         $errores[] = 'Nombre incompleto o no válido';
     }
 
-    if ($negocio === '' || mb_strlen($negocio) > 200) {
+    if (mb_strlen($negocio) > 200) {
         $errores[] = 'Negocio incompleto o no válido';
     }
 

@@ -24,6 +24,7 @@ function campaign_run_queue(PDO $db, ?string $onlyId=null, int $limit=3, int $se
         if(campaign_config('BREVO_API_KEY')&&(int)campaign_config('BREVO_LIST_ID')>0)$conditions[]='brevo_synced=0';
         if(campaign_config('BREVO_API_KEY')&&campaign_config('CAMPAIGN_MAIL_FROM'))$conditions[]="(admin_sent=0 AND admin_state='pending') OR (confirmation_sent=0 AND confirmation_state='pending')";
         if(campaign_config('ANTHROPIC_API_KEY'))$conditions[]="(ai_status<>'complete' AND ai_attempts<3)";
+        if ($dealCondition = campaign_deal_condition($db)) $conditions[] = $dealCondition;
         $limit=max(1,min(5,$limit));
         if($onlyId!==null){
             if(!preg_match('/^[a-f0-9]{32}$/D',$onlyId))throw new InvalidArgumentException('Invalid request ID');
@@ -39,6 +40,7 @@ function campaign_run_queue(PDO $db, ?string $onlyId=null, int $limit=3, int $se
                     $q=$db->prepare('SELECT * FROM leads WHERE id=?');$q->execute([$id]);
                     try {campaign_brevo_sync($db,$q->fetch(PDO::FETCH_ASSOC));}catch(Throwable $e){error_log('Campaign immediate CRM pending');}
                     campaign_deliver($db,$id);
+                    campaign_create_deal($db, $id);
                 } else campaign_process($db,$id);
             }catch(Throwable $e){error_log('Campaign HTTP worker item pending');}
             finally {$db->prepare('UPDATE leads SET processed_at=? WHERE id=?')->execute([time(),$id]);}

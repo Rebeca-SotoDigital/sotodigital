@@ -81,7 +81,7 @@ async function wizardTest() {
     check(!steps[4].hidden && !controls['[data-submit]'].hidden, 'Contact step');
     steps[4].field.name='website';steps[4].field.valid=false;
     await events.submit({preventDefault() {}});
-    check(requestCount===0 && controls['[data-form-error]'].textContent.includes('https://'),'Invalid website did not explain how to fix it');
+    check(requestCount===0 && controls['[data-form-error]'].textContent.includes('deja el campo vacío'),'Invalid website did not explain how to fix it');
     steps[4].field.name='privacy';
     await events.submit({preventDefault() {}});
     check(requestCount===0 && controls['[data-form-error]'].textContent.includes('casilla'),'Missing privacy failure was silent');

@@ -16,7 +16,8 @@ require_once __DIR__ . '/lead-confirmation.php';
 function responderAlCliente(
     string $phone,
     string $texto,
-    bool $guardarHistorial = true
+    bool $guardarHistorial = true,
+    ?callable $extraerLead = null
 ): array {
 
     $texto = trim($texto);
@@ -55,6 +56,16 @@ function responderAlCliente(
 
     // 1. Solicitar una propuesta comercial.
     if ($comando === 'SOLICITAR PROPUESTA') {
+        // Use the details provided after the last confirmation for the new request.
+        if ($fase === 'registrado') {
+            for ($i = count($historial) - 1; $i >= 0; $i--) {
+                $turno = $historial[$i];
+                if ($turno['role'] === 'user' && mb_strtoupper(trim($turno['content'])) === 'CONFIRMAR PROPUESTA') {
+                    $historial = array_slice($historial, $i + 1);
+                    break;
+                }
+            }
+        }
 
         $historialActual = array_merge(
             $historial,
@@ -68,7 +79,8 @@ function responderAlCliente(
 
         $resultado = prepararConfirmacionLead(
             $phone,
-            $historialActual
+            $historialActual,
+            $extraerLead
         );
 
         $estado = $resultado['estado'];

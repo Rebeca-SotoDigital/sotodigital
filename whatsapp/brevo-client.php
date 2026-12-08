@@ -52,6 +52,26 @@ function sotoBrevoGuardarContacto(array $config, array $lead): void
     if ((int) ($config['brevo_list_id'] ?? 0) !== 6) {
         throw new RuntimeException('La lista de leads de Brevo debe ser la 6');
     }
+    require_once __DIR__ . '/../includes/brevo-opportunities.php';
+    if (brevo_opportunity_enriched()) {
+        require_once __DIR__ . '/../includes/campaign-leads.php';
+        $headers = ['api-key: ' . $config['brevo_api_key']];
+        $phone = campaign_brevo_phone((string)($lead['telefono_whatsapp'] ?? ''));
+        $existing = brevo_contact_lookup($email, $phone, $headers, 'campaign_http', true);
+        if ($existing['status'] === 200 && !empty($existing['body']['id'])) {
+            if (!empty($existing['body']['attributes']['SMS'])) unset($attributes['SMS']);
+            if ($attributes['FNAME'] === '') unset($attributes['FNAME']);
+            $result = campaign_http('https://api.brevo.com/v3/contacts/' . (int)$existing['body']['id'] .
+                '?identifierType=contact_id', $headers, [
+                'attributes' => $attributes, 'listIds' => [(int)$config['brevo_list_id']],
+            ], 10, 'PUT');
+            if ($result['status'] >= 200 && $result['status'] < 300) return;
+            brevo_opportunity_log('whatsapp_contact_update', $result['status']);
+            throw new RuntimeException('Brevo contact update failed');
+        }
+        if ($existing['status'] !== 404) throw new RuntimeException('Brevo contact lookup failed');
+        if ($phone !== '') $attributes['WHATSAPP'] = $phone;
+    }
     $result = sotoBrevoRequest(
         (string) $config['brevo_api_key'],
         'contacts',

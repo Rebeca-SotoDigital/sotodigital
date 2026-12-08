@@ -45,12 +45,13 @@ function leadDirectory(): string
 /**
  * Guarda un lead confirmado e impide duplicados.
  *
- * Un lead por teléfono en esta versión.
+ * La confirmación del agente usa el ID estable del borrador.
  * La escritura se hace mediante archivo temporal.
  */
 function guardarLead(
     string $clienteId,
-    array $datos
+    array $datos,
+    ?string $solicitudId = null
 ): array {
     if (!preg_match('/^[0-9]{8,16}$/', $clienteId)) {
         throw new InvalidArgumentException(
@@ -74,7 +75,6 @@ function guardarLead(
 
     if (
         $nombre === '' ||
-        $negocio === '' ||
         $necesidad === '' ||
         mb_strlen($nombre) > 160 ||
         mb_strlen($negocio) > 200 ||
@@ -94,7 +94,10 @@ function guardarLead(
         'necesidad' => $necesidad
     ];
 
-    $hash = hash('sha256', $clienteId);
+    if ($solicitudId !== null && !preg_match('/\A[a-f0-9]{32}\z/', $solicitudId)) {
+        throw new InvalidArgumentException('Identificador de solicitud no válido');
+    }
+    $hash = hash('sha256', $solicitudId === null ? $clienteId : $clienteId . ':' . $solicitudId);
     $directory = leadDirectory();
     $path = $directory . '/' . $hash . '.json';
     $lockPath = $directory . '/' . $hash . '.lock';
@@ -180,6 +183,11 @@ function guardarLead(
                 'creado_en' => gmdate('c')
             ]
         );
+
+        if ($solicitudId !== null) {
+            $lead['solicitud_id'] = $solicitudId;
+            $lead['telefono_whatsapp'] = '+' . $clienteId;
+        }
 
         $json = json_encode(
             $lead,

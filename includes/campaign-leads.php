@@ -2,6 +2,7 @@
 require_once __DIR__ . '/campaign-config.php';
 require_once __DIR__ . '/campaign-network.php';
 require_once __DIR__ . '/campaign-brevo.php';
+require_once __DIR__ . '/brevo-opportunities.php';
 require_once __DIR__ . '/campaign-emails.php';
 function campaign_session(): void {
     if (session_status() === PHP_SESSION_NONE) {
@@ -29,8 +30,17 @@ function campaign_validate(array $input): array {
     if (!filter_var($clean['email'], FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $clean['email'])) throw new InvalidArgumentException('Introduce un email válido.');
     if ($clean['phone'] !== '' && (!preg_match('/^[+0-9 ().-]{7,30}$/', $clean['phone']) || strlen(preg_replace('/\D/', '', $clean['phone'])) < 7)) throw new InvalidArgumentException('Introduce un teléfono válido.');
     if ($clean['website'] !== '') {
-        $url = parse_url($clean['website']);
-        if (!filter_var($clean['website'], FILTER_VALIDATE_URL) || !in_array($url['scheme'] ?? '', ['http', 'https'], true) || empty($url['host'])) throw new InvalidArgumentException('Introduce la URL con https:// o déjala vacía si no tienes web.');
+        $website = $clean['website'];
+        $hasScheme = (bool)preg_match('~^[a-z][a-z0-9+.-]*://~i', $website);
+        if (!$hasScheme) $website = 'https://' . $website;
+        $url = parse_url($website);
+        $host = $url['host'] ?? '';
+        if (strlen($website) > $limits['website'] || !filter_var($website, FILTER_VALIDATE_URL) ||
+            !in_array(strtolower($url['scheme'] ?? ''), ['http', 'https'], true) || $host === '' ||
+            (!$hasScheme && (!str_contains($host, '.') || isset($url['user']) || isset($url['pass'])))) {
+            throw new InvalidArgumentException('Introduce una web válida, por ejemplo tunegocio.com, o deja el campo vacío.');
+        }
+        $clean['website'] = $website;
     }
     foreach (['sector', 'objective', 'budget', 'urgency'] as $key) {
         $value = $input[$key] ?? '';
@@ -119,7 +129,7 @@ function campaign_store(PDO $db, string $id, string $service, array $data, array
 function campaign_http(string $url, array $headers, array $payload, int $timeout = 12, string $method = 'POST'): array {
     if (!campaign_request_budget()) throw new RuntimeException('Campaign processing budget exhausted');
     if (isset($GLOBALS['campaign_deadline'])) $timeout = min($timeout, max(1, (int)floor($GLOBALS['campaign_deadline'] - microtime(true))));
-    if (defined('CAMPAIGN_TEST_HARNESS') && CAMPAIGN_TEST_HARNESS === true && isset($GLOBALS['campaign_test_http'])) return ($GLOBALS['campaign_test_http'])($url, $headers, $payload);
+    if (defined('CAMPAIGN_TEST_HARNESS') && CAMPAIGN_TEST_HARNESS === true && isset($GLOBALS['campaign_test_http'])) return ($GLOBALS['campaign_test_http'])($url, $headers, $payload, $timeout, $method);
     $curl = curl_init($url);
     curl_setopt_array($curl, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => $timeout, CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json', 'Accept: application/json'], $headers)]);
     if (!in_array(strtoupper($method), ['GET', 'DELETE'], true)) curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($payload, JSON_THROW_ON_ERROR));
@@ -170,17 +180,31 @@ function campaign_brevo_sync(PDO $db, array $row, ?callable $http = null): void 
     $schema = campaign_brevo_schema($http, $headers);
     if ($schema === null) return;
     campaign_brevo_validate_schema($schema);
-    $existing = $http('https://api.brevo.com/v3/contacts/'.rawurlencode($data['email']), $headers, [], 12, 'GET');
+    $phone = campaign_brevo_phone($data['phone']);
+    $existing = brevo_opportunity_enriched()
+        ? brevo_contact_lookup($data['email'], $phone, $headers, $http)
+        : $http('https://api.brevo.com/v3/contacts/'.rawurlencode($data['email']), $headers, [], 12, 'GET');
     if ($existing['status'] !== 404 && $existing['status'] !== 200) return;
     $values = campaign_brevo_values($row, $data, $attr);
     // Re-enrichment must not send a qualified contact back to the start of the pipeline.
     if (isset($existing['body']['attributes']['ESTADO_LEAD']) && $existing['body']['attributes']['ESTADO_LEAD'] !== '') unset($values['ESTADO_LEAD']);
     $attributes = campaign_brevo_attributes($values, $schema);
-    $phone = campaign_brevo_phone($data['phone']);
     if ($phone !== '') $attributes['SMS'] = $phone;
     $payload = ['email'=>$data['email'], 'attributes'=>$attributes, 'listIds'=>[(int)campaign_config('BREVO_LIST_ID')], 'updateEnabled'=>true];
+    if (brevo_opportunity_enriched() && $existing['status'] === 200 && !empty($existing['body']['id'])) {
+        $contactId = (int)$existing['body']['id'];
+        // A phone match can have a different primary email; retain it and any existing SMS.
+        if (!empty($existing['body']['attributes']['SMS'])) unset($attributes['SMS']);
+        $result = $http('https://api.brevo.com/v3/contacts/' . $contactId . '?identifierType=contact_id', $headers, [
+            'attributes' => $attributes, 'listIds' => $payload['listIds'],
+        ], 12, 'PUT');
+        if ($result['status'] >= 200 && $result['status'] < 300) {
+            $db->prepare('UPDATE leads SET brevo_synced=1,brevo_contact_id=? WHERE id=?')->execute([$contactId, $row['id']]);
+        }
+        return;
+    }
     $result = $http('https://api.brevo.com/v3/contacts', $headers, $payload);
-    if ($result['status'] === 400 && ($result['body']['code'] ?? '') === 'duplicate_parameter' && isset($payload['attributes']['SMS'])) {
+    if (!brevo_opportunity_enriched() && $result['status'] === 400 && ($result['body']['code'] ?? '') === 'duplicate_parameter' && isset($payload['attributes']['SMS'])) {
         unset($payload['attributes']['SMS']);
         $result = $http('https://api.brevo.com/v3/contacts', $headers, $payload);
     }
@@ -235,7 +259,58 @@ function campaign_process(PDO $db, string $id, ?callable $http = null, ?callable
         $detail = preg_match('/^Brevo (?:attribute missing|attribute type needs configuration|category needs configuration): [A-Z_]+$/D', $e->getMessage()) ? ': '.$e->getMessage() : '';
         error_log('Campaign CRM pending'.$detail);
     }
-    $stmt->execute([$id]); $row=$stmt->fetch(PDO::FETCH_ASSOC);
-    try { if (function_exists('campaign_create_deal')) campaign_create_deal($db,$row,$http); } catch (Throwable $e) { error_log('Campaign deal requires review'); }
     campaign_deliver($db, $id, $sender);
+    campaign_create_deal($db, $id, $http);
+}
+
+function campaign_deal_condition(PDO $db): ?string {
+    try {
+        $config = brevo_opportunity_config('web');
+        if (!$config) return null;
+        $cutoff = $db->quote($config['cutoff']->format('c'));
+        return "(created_at >= $cutoff AND ((deal_state IN ('pending','sending') AND brevo_deal_id IS NULL) OR deal_state='rename'))";
+    } catch (Throwable $e) {
+        error_log('Campaign opportunity configuration invalid');
+        return null;
+    }
+}
+
+function campaign_create_deal(PDO $db, string $id, ?callable $http = null): void {
+    try {
+        $config = brevo_opportunity_config('web');
+        if (!$config || !campaign_request_budget()) return;
+        $query = $db->prepare('SELECT * FROM leads WHERE id=?');
+        $query->execute([$id]);
+        $row = $query->fetch(PDO::FETCH_ASSOC);
+        if (!$row || ($row['brevo_deal_id'] && $row['deal_state'] !== 'rename') || new DateTimeImmutable($row['created_at']) < $config['cutoff']) return;
+
+        $http ??= 'campaign_http';
+        $data = json_decode($row['payload'], true, 512, JSON_THROW_ON_ERROR);
+        $lead = campaign_opportunity_lead($row, $data);
+        $contact = static function () use ($row, $data, $lead, $config, $http): int {
+            if ((int)$row['brevo_contact_id'] > 0) return (int)$row['brevo_contact_id'];
+            $id = brevo_opportunity_contact($data['email'], $config['headers'], $http, true, brevo_opportunity_enriched() ? $lead : []);
+            return campaign_request_budget() ? $id : 0;
+        };
+        $save = static function (string $state, ?string $dealId) use ($db, $id): void {
+            $db->prepare('UPDATE leads SET deal_state=?, brevo_deal_id=? WHERE id=?')->execute([$state, $dealId, $id]);
+        };
+        brevo_process_opportunity('Solicitud Web ' . $id, $row['deal_state'], $config, $contact, $save, $http, $lead, $row['brevo_deal_id']);
+    } catch (Throwable $e) {
+        brevo_opportunity_log('web_processing_pending', 0);
+    }
+}
+
+
+function campaign_opportunity_lead(array $row, array $data): array {
+    return [
+        'name' => (string)($data['name'] ?? ''),
+        'company' => (string)($data['company'] ?? ''),
+        'phone' => campaign_brevo_phone((string)($data['phone'] ?? '')),
+        'website' => (string)($data['website'] ?? ''),
+        'service' => $row['service'],
+        'request' => (string)($data['message'] ?? ''),
+        'urgency' => (string)($data['urgency'] ?? ''),
+        'objective' => (string)($data['objective'] ?? ''),
+    ];
 }

@@ -1,12 +1,12 @@
 # Siguiente etapa: CRM y conversiones offline
 
-Estado: diseño y esqueleto local, sin activar cuentas ni importar conversiones.
+Estado: creación de oportunidades implementada con activación pendiente. Diseño local de conversiones offline.
 
 ## Brevo
 
-Crear segmentos con POTENCIAL igual a caliente, templado o frio. PUNTUACION es numérico y VERSION_PUNTUACION identifica la tabla; no reemplazar puntuaciones históricas. Crear pipeline **Nuevo → Cualificado → Propuesta enviada → Contrato firmado → Pagado → En ejecución** con un responsable del equipo. La clasificación orienta revisión humana, no sustituye la cualificación.
+Crear segmentos con POTENCIAL igual a caliente, templado o frio. PUNTUACION es numérico y VERSION_PUNTUACION identifica la tabla; no reemplazar puntuaciones históricas. Las solicitudes nuevas entran en **Captación y ventas → Nueva oportunidad** con el propietario configurado. La clasificación orienta revisión humana, no sustituye la cualificación.
 
-`BREVO_CREATE_DEALS=false` de forma predeterminada. Para una activación posterior hacen falta `BREVO_PIPELINE_ID`, `BREVO_NEW_STAGE_ID`, clave y contacto sincronizado. El worker prepara POST `/crm/deals` solo para calientes y enlaza el ID del contacto; guarda ID/estado del trato. No mueve etapas ni crea propuestas, contratos, pagos o encargos. Ante respuesta ambigua queda `sending`: revisar Brevo antes de rearmar, para no crear otro trato. Rechazos definitivos quedan pendientes; corregir cuenta/atributos antes de reintentar.
+Las oportunidades de Web y WhatsApp se activan por separado y están desactivadas por defecto. Los ajustes privados, el corte UTC, los reintentos y la comprobación de SD-01 se describen en la [guía de activación en Arsys](integracion-leads.md#oportunidades-web-y-whatsapp-en-arsys).
 
 Referencia comprobada: [crear trato en Brevo](https://developers.brevo.com/reference/create-a-deal). Confirmar IDs de atributos/etapas en vuestra cuenta; no hay IDs ficticios activados.
 

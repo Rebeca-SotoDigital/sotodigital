@@ -244,9 +244,10 @@ function pipelineEstado(
  */
 function pipelinePreparar(
     string $phone,
-    array $historial
+    array $historial,
+    ?callable $extraer = null
 ): array {
-    $datos = extraerLead($historial);
+    $datos = ($extraer ?? 'extraerLead')($historial);
 
     if (($datos['solicita_propuesta'] ?? false) !== true) {
         return [
@@ -266,7 +267,7 @@ function pipelinePreparar(
         $faltan[] = 'nombre';
     }
 
-    if ($negocio === '' || mb_strlen($negocio) > 200) {
+    if (mb_strlen($negocio) > 200) {
         $faltan[] = 'negocio';
     }
 
@@ -300,21 +301,6 @@ function pipelinePreparar(
         'solicita_propuesta' => true
     ];
 
-    pipelineEstado(
-        $phone,
-        function (array $state) use ($borrador): array {
-            return [
-                'guardar' => true,
-                'estado' => [
-                    'fase' => 'pendiente_confirmacion',
-                    'creado_en' => time(),
-                    'datos' => $borrador
-                ],
-                'resultado' => null
-            ];
-        }
-    );
-
     $resumen =
         "Perfecto. Vamos a preparar tu valoración gratuita.\n\n" .
         "Estos son los datos de tu solicitud:\n\n" .
@@ -332,10 +318,36 @@ function pipelinePreparar(
         SOTO_LEAD_CONFIRMACION . "\n\n" .
         "Si necesitas corregir algo, indícanoslo.";
 
-    return [
-        'estado' => 'pendiente_confirmacion',
-        'mensaje' => $resumen
-    ];
+    return pipelineEstado(
+        $phone,
+        function (array $state) use ($borrador, $resumen): array {
+            if (($state['fase'] ?? '') === 'pendiente_confirmacion') {
+                return [
+                    'guardar' => false,
+                    'resultado' => [
+                        'estado' => 'solicitud_existente',
+                        'mensaje' => 'Ya existe una solicitud pendiente.'
+                    ]
+                ];
+            }
+
+            return [
+                'guardar' => true,
+                'estado' => [
+                    'fase' => 'pendiente_confirmacion',
+                    'creado_en' => time(),
+                    'solicitud_id' => bin2hex(random_bytes(16)),
+                    'datos' => $borrador,
+                    'resumen_hash' => hash('sha256', $resumen),
+                    'envio_aceptado' => false
+                ],
+                'resultado' => [
+                    'estado' => 'pendiente_confirmacion',
+                    'mensaje' => $resumen
+                ]
+            ];
+        }
+    );
 }
 
 /**

@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const labels = {name:'nombre y apellidos',email:'email',phone:'móvil',company:'empresa',website:'web del negocio',message:'información adicional',privacy:'lectura de la política de privacidad'};
         const fieldName = labels[invalid.name];
         let message = index < 4 ? 'Elige una opción para continuar.' : 'Revisa el campo ' + (fieldName || 'señalado') + '.';
-        if (invalid.name === 'website') message = 'La web debe incluir https://, por ejemplo https://tunegocio.com. También puedes dejarla vacía.';
+        if (invalid.name === 'website') message = 'Revisa la web del negocio o deja el campo vacío.';
         if (invalid.name === 'privacy') message = 'Marca la casilla de lectura de la política de privacidad para enviar la solicitud.';
         showError(message);
         invalid.reportValidity();

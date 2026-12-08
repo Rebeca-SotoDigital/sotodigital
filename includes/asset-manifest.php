@@ -7,7 +7,7 @@ return [
     "css/campaign.css" => "css/campaign.6b537a490b02.css",
     "js/main.js" => "js/main.e86a77bd5c69.js",
     "js/cookies.js" => "js/cookies.be26cb687e45.js",
-    "js/campaign.js" => "js/campaign.fc270e0b77be.js",
+    "js/campaign.js" => "js/campaign.d3ac83f7005e.js",
     "js/campaign-bootstrap.js" => "js/campaign-bootstrap.b3de9ef9d231.js",
     "js/tracking.js" => "js/tracking.a0edf5b4b738.js",
 ];

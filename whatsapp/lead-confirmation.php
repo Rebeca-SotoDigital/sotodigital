@@ -3,13 +3,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lead-pipeline.php';
 
-/**
- * Prepara un borrador sin sustituir una solicitud
- * que ya esté pendiente o registrada.
- */
+/** Prepara una solicitud nueva cuando no hay otra pendiente. */
 function prepararConfirmacionLead(
     string $phone,
-    array $historial
+    array $historial,
+    ?callable $extraer = null
 ): array {
     $fase = pipelineEstado(
         $phone,
@@ -19,41 +17,14 @@ function prepararConfirmacionLead(
         ]
     );
 
-    if (in_array($fase, [
-        'registrado',
-        'pendiente_confirmacion'
-    ], true)) {
+    if ($fase === 'pendiente_confirmacion') {
         return [
             'estado' => 'solicitud_existente',
-            'mensaje' =>
-                'Ya existe una solicitud pendiente o registrada.'
+            'mensaje' => 'Ya existe una solicitud pendiente.'
         ];
     }
 
-    $resultado = pipelinePreparar($phone, $historial);
-
-    if ($resultado['estado'] !== 'pendiente_confirmacion') {
-        return $resultado;
-    }
-
-    pipelineEstado(
-        $phone,
-        function (array $state) use ($resultado): array {
-            $state['resumen_hash'] = hash(
-                'sha256',
-                $resultado['mensaje']
-            );
-            $state['envio_aceptado'] = false;
-
-            return [
-                'guardar' => true,
-                'estado' => $state,
-                'resultado' => null
-            ];
-        }
-    );
-
-    return $resultado;
+    return pipelinePreparar($phone, $historial, $extraer);
 }
 
 /**
@@ -249,6 +220,11 @@ function procesarConfirmacionLead(
                     ];
                 }
 
+                // Drafts already open during rollout have no request ID.
+                $solicitudId = $state['solicitud_id'] ?? substr(hash(
+                    'sha256',
+                    $phone . ':' . $creado . ':' . ($state['resumen_hash'] ?? '')
+                ), 0, 32);
                 $lead = guardarLead(
                     $phone,
                     array_merge(
@@ -257,7 +233,8 @@ function procesarConfirmacionLead(
                             'confirmado' => true,
                             'consentimiento' => true
                         ]
-                    )
+                    ),
+                    $solicitudId
                 );
 
                 return [

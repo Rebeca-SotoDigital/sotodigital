@@ -43,17 +43,36 @@ echo "PASS: retention, dry-run, commercial holds, last contact and failed remote
 require __DIR__.'/../../includes/campaign-next-stage.php';
 $report=campaign_weekly_report($purgeDb,$now);
 audit_check(strpos(json_encode($report),'@example.com')===false && strpos(json_encode($report),'private')===false,'Report personal data');
-$lead=$purgeDb->query('SELECT * FROM leads LIMIT 1')->fetch(PDO::FETCH_ASSOC);
-campaign_create_deal($purgeDb,$lead,static function(){throw new RuntimeException('Disabled CRM called');});
-echo "PASS: aggregate-only report and CRM disabled by default\n";
-// Enabled path remains entirely simulated: no real provider or account IDs.
-putenv('BREVO_CREATE_DEALS=true');putenv('BREVO_API_KEY=xkeysib-audit-test');putenv('BREVO_PIPELINE_ID=audit-pipeline');putenv('BREVO_NEW_STAGE_ID=audit-new');
-$hot=['name'=>'Synthetic audit','email'=>'audit@example.com','score'=>10,'category'=>'caliente','score_version'=>'v1-acordada-2026-11-21'];
-$purgeDb->prepare('INSERT INTO leads(id,created_at,service,payload,attribution,consent_version,brevo_synced,brevo_contact_id) VALUES(?,?,?,?,?,?,1,123)')->execute(['hot-deal',gmdate('c'),'google-ads',json_encode($hot),'{}','test']);
-$dealCalls=0;$transport=static function($url,$headers,$payload)use(&$dealCalls){$dealCalls++;audit_check(str_ends_with($url,'/crm/deals'),'Wrong deal endpoint');audit_check($payload['linkedContactsIds']===[123]&&$payload['attributes']['pipeline']==='audit-pipeline'&&$payload['attributes']['deal_stage']==='audit-new','Wrong CRM association');return ['status'=>201,'body'=>['id'=>'audit-deal']];};
-foreach([1,2] as $attempt){$row=$purgeDb->query("SELECT * FROM leads WHERE id='hot-deal'")->fetch(PDO::FETCH_ASSOC);campaign_create_deal($purgeDb,$row,$transport);}
-audit_check($dealCalls===1,'Repeated deal created');putenv('BREVO_CREATE_DEALS');putenv('BREVO_API_KEY');putenv('BREVO_PIPELINE_ID');putenv('BREVO_NEW_STAGE_ID');
-echo "PASS: simulated hot-lead CRM association and duplicate prevention\n";
+$dealCalls = [];
+$transport = static function ($url, $headers, $payload) use (&$dealCalls) {
+    $dealCalls[] = [$url, $payload];
+    return ['status' => 201, 'body' => ['id' => 'audit-deal']];
+};
+putenv('BREVO_OPPORTUNITY_WEB_ENABLED=0');
+campaign_create_deal($purgeDb, 'fresh', $transport);
+audit_check(!$dealCalls, 'Disabled CRM called');
+echo "PASS: aggregate-only report and disabled CRM\n";
+
+// Verify that the opportunity reuses a stored contact ID without another lookup.
+$settings = [
+    'BREVO_OPPORTUNITY_WEB_ENABLED' => '1',
+    'BREVO_OPPORTUNITY_WEB_START_UTC' => gmdate('Y-m-d\TH:i:s\Z', $now - 60),
+    'BREVO_API_KEY' => 'xkeysib-audit-test',
+    'BREVO_PIPELINE_ID' => 'audit-pipeline',
+    'BREVO_NEW_STAGE_ID' => 'audit-new',
+    'BREVO_OPPORTUNITY_OWNER' => 'audit-owner',
+    'BREVO_OPPORTUNITY_ORIGIN_ATTRIBUTE' => 'audit_origin',
+    'BREVO_OPPORTUNITY_WEB_ORIGIN_OPTION' => 'audit-web',
+];
+foreach ($settings as $key => $value) putenv($key . '=' . $value);
+$purgeDb->exec("UPDATE leads SET brevo_synced=1, brevo_contact_id=123 WHERE id='fresh'");
+campaign_create_deal($purgeDb, 'fresh', $transport);
+campaign_create_deal($purgeDb, 'fresh', $transport);
+audit_check(count($dealCalls) === 1, 'Expected one request using stored contact');
+audit_check(str_ends_with($dealCalls[0][0], '/crm/deals') && $dealCalls[0][1]['linkedContactsIds'] === [123], 'Wrong CRM association');
+audit_check($purgeDb->query("SELECT brevo_deal_id FROM leads WHERE id='fresh'")->fetchColumn() === 'audit-deal', 'Deal ID not saved');
+foreach ($settings as $key => $value) putenv($key);
+echo "PASS: simulated CRM reuses stored contact ID and avoids duplicates\n";
 $healthDb=new PDO('sqlite::memory:');$healthDb->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);campaign_migrate($healthDb);campaign_operation($healthDb,'worker_last_run',(string)time());
 putenv('TURNSTILE_SITE_KEY=test');putenv('TURNSTILE_SECRET_KEY=test');putenv('BREVO_API_KEY=xkeysib-audit');putenv('BREVO_LIST_ID=123');putenv('CAMPAIGN_MAIL_FROM=ads@soto-digital.com');putenv('ANTHROPIC_API_KEY');putenv('CAMPAIGN_REQUIRE_AI');
 audit_check(campaign_health($healthDb)['ok'],'Optional unconfigured AI blocked Brevo health');

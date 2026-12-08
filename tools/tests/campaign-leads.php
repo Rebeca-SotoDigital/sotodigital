@@ -5,6 +5,19 @@ require __DIR__ . '/brevo-schema-fixture.php';
 function check($condition, $message) { if (!$condition) throw new RuntimeException($message); }
 $valid = ['name' => 'Persona de prueba', 'company'=>'Empresa privada de prueba', 'email' => 'test@example.com', 'phone' => '+34 600 000 000', 'website' => 'https://example.com', 'message' => 'Prueba local sin envío real', 'privacy' => '1', 'sector' => 'servicios', 'objective' => 'consultas', 'budget' => '1000-3000', 'urgency' => 'este-mes'];
 check(campaign_validate($valid)['has_website'], 'Website flag');
+foreach ([
+    'example.com' => 'https://example.com',
+    'www.example.com/servicios' => 'https://www.example.com/servicios',
+    'http://example.com' => 'http://example.com',
+] as $input => $expected) {
+    check(campaign_validate(array_replace($valid, ['website' => $input]))['website'] === $expected, 'Website normalization');
+}
+foreach (['person@example.com', 'javascript:123', 'no es una web', 'ftp://example.com'] as $input) {
+    try {
+        campaign_validate(array_replace($valid, ['website' => $input]));
+        check(false, 'Invalid website accepted');
+    } catch (InvalidArgumentException $expected) {}
+}
 check(!campaign_validate(array_replace($valid, ['website' => '', 'message' => '']))['has_website'], 'Optional website/message');
 foreach (['email' => "x@example.com\r\nBcc: x@example.org", 'phone' => 'x', 'website' => 'javascript:alert(1)', 'privacy' => '', 'name' => ['array'], 'company' => ['array'], 'message' => str_repeat('x', 5001), 'sector' => 'invalid', 'objective' => 'invalid', 'budget' => ['array'], 'urgency' => 'invalid'] as $field => $value) {
     try { campaign_validate(array_replace($valid, [$field => $value])); throw new RuntimeException('Invalid ' . $field . ' accepted'); } catch (InvalidArgumentException $e) {}

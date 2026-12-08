@@ -10,8 +10,31 @@ if ($command === 'brevo-check') {
     echo json_encode($result,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;
     exit($result['ok']?0:1);
 }
+if ($command === 'deal-repair') {
+    require_once __DIR__ . '/../includes/brevo-deal-repair.php';
+    try {
+        $directory = realpath((string)campaign_config('CAMPAIGN_DATA_DIR'));
+        if (!$directory || !is_file($directory . '/campaign-leads.sqlite')) throw new RuntimeException('Lead database unavailable');
+        $db = new PDO('sqlite:' . $directory . '/campaign-leads.sqlite', null, null, [
+            PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY,
+        ]);
+        $repair = brevo_web_deal_repair($db, $argv[2] ?? '', 'campaign_http');
+        $result = brevo_web_deal_repair_summary($repair);
+        if (in_array('--apply', $argv, true) && $repair['status'] === 'preview_ready') {
+            $response = campaign_http($repair['url'], $repair['headers'], $repair['patch'], 12, 'PATCH');
+            $result['http_status'] = $response['status'];
+            $result['status'] = $response['status'] >= 200 && $response['status'] < 300 ? 'applied' : 'patch_unconfirmed';
+        }
+        echo json_encode($result, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . PHP_EOL;
+        exit(0);
+    } catch (Throwable $e) {
+        fwrite(STDERR, "Deal repair unavailable
+");
+        exit(1);
+    }
+}
 if ($command === 'health') { $health=campaign_health(); echo json_encode($health).PHP_EOL; exit($health['ok']?0:1); }
-if (!in_array($command, ['export', 'retry', 'status', 'backup', 'purge', 'contact', 'report'], true)) exit("Usage: php bin/campaign-leads.php brevo-check|health|export|retry|status|backup|purge|contact|report\n");
+if (!in_array($command, ['export', 'retry', 'status', 'backup', 'purge', 'contact', 'report'], true)) exit("Usage: php bin/campaign-leads.php brevo-check|health|export|retry|status|backup|purge|contact|report|deal-repair\n");
 try { $db = campaign_db(); } catch (Throwable $e) { campaign_alert(null,'almacenamiento no disponible'); fwrite(STDERR, "Storage unavailable\n"); exit(1); }
 if ($command === 'report') {echo json_encode(campaign_weekly_report($db),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE).PHP_EOL;exit;}
 if ($command === 'contact') {
@@ -42,7 +65,7 @@ if ($command === 'retry') {
     if (campaign_config('BREVO_API_KEY') && (int)campaign_config('BREVO_LIST_ID') > 0) $conditions[] = 'brevo_synced=0';
     if (campaign_config('BREVO_API_KEY') && campaign_config('CAMPAIGN_MAIL_FROM')) $conditions[] = "(admin_sent=0 AND admin_state='pending') OR (confirmation_sent=0 AND confirmation_state='pending')";
     if (campaign_config('ANTHROPIC_API_KEY')) $conditions[] = "(ai_status<>'complete' AND ai_attempts<3)";
-    if(filter_var(campaign_config('BREVO_CREATE_DEALS',false),FILTER_VALIDATE_BOOLEAN))$conditions[]="(deal_state='pending' AND brevo_synced=1 AND json_extract(payload,'$.category')='caliente')";
+    if ($dealCondition = campaign_deal_condition($db)) $conditions[] = $dealCondition;
     $ids = $conditions ? $db->query('SELECT id FROM leads WHERE ' . implode(' OR ', $conditions) . ' ORDER BY processed_at ASC, created_at ASC, rowid ASC LIMIT 50')->fetchAll(PDO::FETCH_COLUMN) : [];
     foreach ($ids as $id) {
         try { campaign_process($db, $id); } catch (Throwable $e) { error_log('Campaign worker item pending'); }

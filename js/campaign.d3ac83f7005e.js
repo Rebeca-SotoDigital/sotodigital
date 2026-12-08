@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const bar = form.querySelector('[data-progress-bar]');
     const error = form.querySelector('[data-form-error]');
     const canSubmit = !submit.disabled;
+    const submissionError = 'No hemos podido enviar tu solicitud. Inténtalo de nuevo o escríbenos por WhatsApp.';
+    submit.disabled = false;
     let current = 0;
     let pending = false;
     let advanceTimer;
@@ -66,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const labels = {name:'nombre y apellidos',email:'email',phone:'móvil',company:'empresa',website:'web del negocio',message:'información adicional',privacy:'lectura de la política de privacidad'};
         const fieldName = labels[invalid.name];
         let message = index < 4 ? 'Elige una opción para continuar.' : 'Revisa el campo ' + (fieldName || 'señalado') + '.';
-        if (invalid.name === 'website') message = 'La web debe incluir https://, por ejemplo https://tunegocio.com. También puedes dejarla vacía.';
+        if (invalid.name === 'website') message = 'Revisa la web del negocio o deja el campo vacío.';
         if (invalid.name === 'privacy') message = 'Marca la casilla de lectura de la política de privacidad para enviar la solicitud.';
         showError(message);
         invalid.reportValidity();
@@ -94,7 +96,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (pending) return;
         if (current < steps.length - 1) { if (validStep(current)) show(current + 1, true); return; }
         for (let i = 0; i < steps.length; i++) if (!validStep(i)) return;
-        if (!canSubmit) return;
+        if (!canSubmit) {
+            showError(submissionError);
+            return;
+        }
         error.hidden = true;
         pending = true;
         submit.disabled = true;
@@ -111,9 +116,9 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.assign(new URL(result.next, document.baseURI).href);
         } catch (failure) {
             track('lead_form_error', {type:failure.kind || 'network', step:current+1});
-            showError('No hemos podido enviar tu solicitud. Inténtalo de nuevo o escríbenos por WhatsApp.');
+            showError(submissionError);
             pending = false;
-            submit.disabled = !canSubmit;
+            submit.disabled = false;
             previous.disabled = false;
             submit.textContent = label;
             submit.removeAttribute('aria-busy');
