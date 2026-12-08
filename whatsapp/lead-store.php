@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 function camposContextoLead(): array
 {
-    return ['actividad' => 240, 'sitio_web' => 500, 'servicio' => 240, 'objetivo' => 240];
+    return ['actividad' => 240, 'ubicacion' => 240, 'sitio_web' => 500, 'servicio' => 240, 'objetivo' => 240];
 }
 
 function leadDirectory(): string

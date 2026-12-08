@@ -90,7 +90,7 @@ function sotoBrevoAvisarLead(array $config, array $lead): string
         'Fecha' => (string) ($lead['creado_en'] ?? ''),
         'Origen' => 'WhatsApp',
     ];
-    foreach (['actividad' => 'Actividad', 'sitio_web' => 'Web actual', 'servicio' => 'Servicio solicitado',
+    foreach (['actividad' => 'Actividad', 'ubicacion' => 'Ubicación', 'sitio_web' => 'Web actual', 'servicio' => 'Servicio solicitado',
         'objetivo' => 'Objetivo'] as $campo => $etiqueta) {
         if (isset($lead[$campo])) $campos[$etiqueta] = (string)$lead[$campo];
     }

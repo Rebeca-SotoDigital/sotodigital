@@ -177,6 +177,11 @@ $resultado = procesarMensajeProtegido(
             );
         }
 
+        if (($respuesta['estado'] ?? '') === 'sin_novedad') {
+            guardarIntercambioConfirmado($telefono, $messageId, $texto, null);
+            return ['ok' => true];
+        }
+
         // 2. Registrar etapas y efectuar el envío.
         
 $entrega = procesarEntregaConDiario(

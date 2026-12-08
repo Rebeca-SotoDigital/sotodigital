@@ -332,10 +332,9 @@ function guardarTurno(
 
 
 /**
- * Consolida un intercambio completo.
- *
- * Debe llamarse SOLO después de confirmar
- * la aceptación del envío por Meta.
+ * Consolida un turno por ID de mensaje entrante.
+ * Si hay respuesta, debe haber sido aceptada por Meta.
+ * Un turno que no necesita envío conserva solo la entrada.
  *
  * Un mismo mensaje entrante solo puede
  * consolidarse una vez.
@@ -348,7 +347,7 @@ function guardarIntercambioConfirmado(
     string $phone,
     string $incomingId,
     string $textoCliente,
-    string $respuestaAgente
+    ?string $respuestaAgente
 ): string {
     if (
         !str_starts_with($incomingId, 'wamid.') ||
@@ -361,14 +360,13 @@ function guardarIntercambioConfirmado(
     }
 
     $textoCliente = trim($textoCliente);
-    $respuestaAgente = trim($respuestaAgente);
+    if ($respuestaAgente !== null) $respuestaAgente = trim($respuestaAgente);
 
     foreach (
         [$textoCliente, $respuestaAgente] as $contenido
     ) {
         if (
-            $contenido === '' ||
-            strlen($contenido) > 4000
+            $contenido !== null && ($contenido === '' || strlen($contenido) > 4000)
         ) {
             throw new InvalidArgumentException(
                 'Contenido del intercambio no válido'
@@ -408,17 +406,15 @@ function guardarIntercambioConfirmado(
                 );
             }
 
-            // Incorporar ambos mensajes en una
-            // única actualización del historial.
+            // Actualizar el historial una sola vez por evento.
             $messages[] = [
                 'role' => 'user',
                 'content' => $textoCliente
             ];
 
-            $messages[] = [
-                'role' => 'assistant',
-                'content' => $respuestaAgente
-            ];
+            if ($respuestaAgente !== null) {
+                $messages[] = ['role' => 'assistant', 'content' => $respuestaAgente];
+            }
 
             $state['messages'] = array_slice(
                 $messages,

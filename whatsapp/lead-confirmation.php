@@ -14,30 +14,32 @@ function respuestaSolicitud(string $estado, string $mensaje): array
     return ['estado' => $estado, 'respuesta' => $mensaje, 'requiere_marcar_envio' => false];
 }
 
-function construirResumenLead(array $datos): string
+function construirResumenLead(array $datos, bool $contactoEquipo = false): string
 {
     $telefono = isset($datos['telefono_contacto'])
         ? "\nTeléfono de contacto: {$datos['telefono_contacto']}" : '';
     $empresa = empty($datos['negocio']) ? '' : "\nEmpresa: {$datos['negocio']}";
     $contexto = '';
-    foreach (['actividad' => 'Actividad', 'sitio_web' => 'Web actual', 'servicio' => 'Servicio solicitado',
+    foreach (['actividad' => 'Actividad', 'ubicacion' => 'Ubicación', 'sitio_web' => 'Web actual', 'servicio' => 'Servicio solicitado',
         'objetivo' => 'Objetivo'] as $campo => $etiqueta) {
         if (isset($datos[$campo])) $contexto .= "\n{$etiqueta}: {$datos[$campo]}";
     }
+    $gestion = $contactoEquipo ? 'responder a tu consulta' : 'gestionar tu propuesta';
+    $finalidad = $contactoEquipo ? 'responder a esta consulta' : 'gestionar esta propuesta';
     return "Revisa los datos de tu solicitud:\n\n" .
         "Nombre: {$datos['nombre']}{$empresa}\n" .
         "Correo: {$datos['email']}\nNecesidad: {$datos['necesidad']}{$contexto}{$telefono}\n\n" .
-        "El equipo de Soto Digital utilizará estos datos para gestionar tu propuesta " .
+        "El equipo de Soto Digital utilizará estos datos para {$gestion} " .
         "y contactará contigo preferentemente por correo. La autorización se limita a esta solicitud.\n" .
         "Política de privacidad: " . SOTO_LEAD_PRIVACIDAD . "\n\n" .
-        "¿Confirmas que los datos son correctos y autorizas que los usemos para gestionar " .
-        "esta propuesta? Si aceptas ambas cosas, responde «Sí». También puedes corregir un dato o cancelar.";
+        "¿Confirmas que los datos son correctos y autorizas que los usemos para {$finalidad}? " .
+        "Si aceptas ambas cosas, responde «Sí». También puedes corregir un dato o cancelar.";
 }
 
 /** Una versión nueva invalida incluso un envío anterior con texto idéntico. */
 function presentarResumenLead(array &$state, string $estado): array
 {
-    $resumen = construirResumenLead($state['datos']);
+    $resumen = construirResumenLead($state['datos'], !empty($state['contacto_equipo']));
     $state['fase'] = 'pendiente_confirmacion';
     $state['resumen_version'] = bin2hex(random_bytes(16));
     $state['resumen_hash'] = hash('sha256', $resumen);
@@ -92,7 +94,8 @@ function tipoConfirmacionLead(string $texto): ?string
         return 'afirmacion';
     }
     $expresa = '/^(?:sí,? )?confirmo(?: los datos| que los datos son correctos)? y autorizo' .
-        '(?: el uso de mis datos| que uséis mis datos)?(?: para gestionar (?:mi|la|esta) propuesta)?$/u';
+        '(?: el uso de mis datos| que uséis mis datos)?' .
+        '(?: para (?:gestionar (?:mi|la|esta) propuesta|responder a (?:mi|la|esta) consulta))?$/u';
     if (preg_match($expresa, $texto)) {
         return 'expresa';
     }
@@ -161,18 +164,20 @@ function finalizarSolicitudLead(string $phone, ?string $mensajeHash, ?string $so
             return [
                 'guardar' => true,
                 'estado' => $state,
-                'resultado' => respuestaRegistroLead($lead['id']),
+                'resultado' => respuestaRegistroLead($lead['id'], !empty($state['contacto_equipo'])),
             ];
         }
-        return ['guardar' => false, 'resultado' => respuestaRegistroLead($lead['id'])];
+        return ['guardar' => false, 'resultado' => respuestaRegistroLead($lead['id'], !empty($state['contacto_equipo']))];
     });
 }
 
-function respuestaRegistroLead(string $id): array
+function respuestaRegistroLead(string $id, bool $contactoEquipo = false): array
 {
     return respuestaSolicitud(
         'registrado',
-        'Gracias. Tu solicitud está registrada. El equipo de Soto Digital revisará tus necesidades ' .
-        'para preparar la propuesta y contactará contigo preferentemente por correo.'
+        $contactoEquipo
+            ? 'Gracias. Tu solicitud está registrada. El equipo de Soto Digital te escribirá para continuar la consulta.'
+            : 'Gracias. Tu solicitud está registrada. El equipo de Soto Digital revisará tus necesidades ' .
+                'para preparar la propuesta y contactará contigo preferentemente por correo.'
     ) + ['lead_id' => $id];
 }
