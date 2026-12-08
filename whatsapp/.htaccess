@@ -23,7 +23,7 @@ Options -Indexes
 # Bloquear acceso HTTP directo a los archivos
 # internos, scripts de pruebas y configuraciones.
 # Solo permitir las entradas públicas necesarias.
-<FilesMatch "^(?!(?:index|webhook|webhook-agent|worker-agent)\.php$).+\.php$">
+<FilesMatch "^(?!(?:index|webhook|webhook-agent|worker-agent|run-lead-notifier)\.php$).+\.php$">
     Require all denied
 </FilesMatch>
 
