@@ -1,0 +1,69 @@
+name: Pruebas de Soto Digital
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+      - name: Ejecutar la suite
+        run: python3 tools/tests/audit-static.py
+
+  email-failure:
+    if: ${{ failure() && github.event_name == 'push' && vars.CI_ALERT_TO != '' }}
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Avisar al equipo
+        env:
+          SMTP_HOST: ${{ vars.CI_SMTP_HOST }}
+          SMTP_USER: ${{ secrets.CI_SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.CI_SMTP_PASSWORD }}
+          MAIL_FROM: ${{ vars.CI_ALERT_FROM }}
+          MAIL_TO: ${{ vars.CI_ALERT_TO }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+
+          required = ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM", "MAIL_TO")
+          if any(not os.environ.get(key) for key in required):
+              raise SystemExit("Falta configuración SMTP para el aviso de pruebas")
+
+          recipients = [email.strip() for email in os.environ["MAIL_TO"].split(",") if email.strip()]
+          if not recipients:
+              raise SystemExit("Falta un destinatario para el aviso de pruebas")
+
+          message = EmailMessage()
+          message["From"] = os.environ["MAIL_FROM"]
+          message["To"] = ", ".join(recipients)
+          message["Subject"] = "Soto Digital · Fallaron las pruebas"
+          message.set_content("La ejecución de pruebas falló. Consulta los detalles en GitHub:\n" + os.environ["RUN_URL"])
+
+          try:
+              with smtplib.SMTP(os.environ["SMTP_HOST"], 587, timeout=15) as smtp:
+                  smtp.starttls(context=ssl.create_default_context())
+                  smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+                  smtp.send_message(message, to_addrs=recipients)
+          except (OSError, smtplib.SMTPException):
+              raise SystemExit("El servicio SMTP no pudo enviar el aviso de pruebas") from None
+          PY

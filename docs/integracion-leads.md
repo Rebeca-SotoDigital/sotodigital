@@ -241,6 +241,8 @@ El pipeline `6adfd865cf4d43a0c3934336` y la etapa inicial `45a87696befa4eab86d7c
 
 El diagnóstico de la oportunidad del 8 de diciembre de 2026 devolvió un contacto enlazado, ninguna empresa y ninguna tarea enlazada a la tarjeta. El propietario coincide con el verificado. La respuesta no confirma si SD-01 se ejecutó ni si generó una tarea asociada solo al contacto.
 
+Antes de subir una configuración privada de WhatsApp, ejecutar `php tools/check-whatsapp-config.php /ruta/whatsapp-config.php --remote-path`. El comando comprueba la sintaxis y los ajustes obligatorios sin mostrar credenciales. Con `--remote-path`, la ubicación y los permisos de la carpeta se verifican después en Arsys con el diagnóstico autenticado del trabajador.
+
 #### Comprobación de Arsys y de SD-01
 
 1. Subir los cambios del worker web y del agente junto con `includes/brevo-opportunities.php`, `includes/brevo-opportunity-details.php` e `includes/brevo-opportunity-company.php`. Dejar la ampliación comercial apagada durante la comprobación inicial. El script temporal `api/brevo-ids.php` se sube aparte y se retira al terminar.

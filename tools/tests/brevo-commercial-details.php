@@ -38,8 +38,9 @@ $companyCalls = $dealPosts = $renameCalls = $linkCalls = 0;
 $cards = [];
 $companies = [['id' => 'existing-company', 'attributes' => ['name' => 'Estudio Ficticio', 'domain' => 'example.invalid'], 'linkedContactsIds' => []]];
 $ambiguous = false;
+$companyResponseLost = $hideNewCompany = $failRename = false;
 $http = static function ($url, $headers, $payload, $timeout = 5, $method = 'POST') use (
-    $fields, &$cards, &$companies, &$companyCalls, &$dealPosts, &$renameCalls, &$linkCalls, &$ambiguous
+    $fields, &$cards, &$companies, &$companyCalls, &$dealPosts, &$renameCalls, &$linkCalls, &$ambiguous, &$companyResponseLost, &$hideNewCompany, &$failRename
 ) {
     $response = static fn($status, $body = []) => ['status' => $status, 'body' => $body];
     $path = parse_url($url, PHP_URL_PATH);
@@ -50,13 +51,15 @@ $http = static function ($url, $headers, $payload, $timeout = 5, $method = 'POST
     }
     if ($path === '/v3/companies' && $method === 'GET') {
         return $response(200, ['items' => array_values(array_filter($companies, fn($item) =>
-            $item['attributes']['name'] === $query['filters']['attributes.name']))]);
+            $item['attributes']['name'] === $query['filters']['attributes.name'] &&
+            (!$hideNewCompany || $item['id'] !== 'recovered-company')))]);
     }
     if ($path === '/v3/companies' && $method === 'POST') {
         ++$companyCalls;
-        $companies[] = ['id' => 'new-company', 'attributes' => $payload['attributes'] + ['name' => $payload['name']],
+        $companyId = $companyResponseLost ? 'recovered-company' : 'new-company';
+        $companies[] = ['id' => $companyId, 'attributes' => $payload['attributes'] + ['name' => $payload['name']],
             'linkedContactsIds' => $payload['linkedContactsIds']];
-        return $response(201, ['id' => 'new-company']);
+        return $companyResponseLost ? $response(0) : $response(201, ['id' => $companyId]);
     }
     if (str_contains($path, '/companies/link-unlink/') && $method === 'PATCH') {
         ++$linkCalls;
@@ -79,6 +82,7 @@ $http = static function ($url, $headers, $payload, $timeout = 5, $method = 'POST
         if ($method === 'GET') return $response(200, $cards[$id]);
         if ($method === 'PATCH') {
             ++$renameCalls;
+            if ($failRename) return $response(503);
             $cards[$id]['attributes']['deal_name'] = $payload['name'];
             return $response(204);
         }
@@ -172,6 +176,35 @@ try {
     $other = array_replace($lead, ['company' => 'Otra Empresa Ficticia']);
     brevo_process_opportunity('Solicitud Web fixture-3', $state, $config, $contact, $save, $http, $other, $storedId);
     commercial_check($companyCalls === 1 && $cards[$storedId]['linkedCompaniesIds'] === ['new-company'], 'Company not created or linked');
+
+    $state = 'pending';
+    $storedId = null;
+    $recoverable = array_replace($lead, ['company' => 'Empresa con respuesta perdida']);
+    $companyResponseLost = $hideNewCompany = true;
+    $expectedErrors = ['Company creation pending', 'Company creation awaiting reconciliation'];
+    foreach ($expectedErrors as $expectedError) {
+        try {
+            brevo_process_opportunity('Solicitud Web fixture-recovery', $state, $config, $contact, $save, $http, $recoverable, $storedId);
+            throw new LogicException('Expected company creation to remain pending');
+        } catch (RuntimeException $error) {
+            commercial_check($error->getMessage() === $expectedError, 'Unexpected company recovery error');
+        }
+        commercial_check($state === 'pending' && $storedId === null && $companyCalls === 2 && $dealPosts === 3,
+            'Lost company response caused a duplicate company or premature deal');
+    }
+
+    $hideNewCompany = $companyResponseLost = false;
+    $failRename = true;
+    brevo_process_opportunity('Solicitud Web fixture-recovery', $state, $config, $contact, $save, $http, $recoverable, $storedId);
+    commercial_check($companyCalls === 2 && $dealPosts === 4 && $state === 'rename' && $storedId === 'deal-4' &&
+        $cards[$storedId]['linkedCompaniesIds'] === ['recovered-company'] &&
+        $cards[$storedId]['attributes']['deal_name'] === 'Solicitud Web fixture-recovery',
+        'Company was not reconciled or deal ID was lost after failed rename');
+    $failRename = false;
+    brevo_process_opportunity('Solicitud Web fixture-recovery', $state, $config, $contact, $save, $http, $recoverable, $storedId);
+    commercial_check($state === 'complete' && $storedId === 'deal-4' && $companyCalls === 2 && $dealPosts === 4 &&
+        str_starts_with($cards[$storedId]['attributes']['deal_name'], 'Empresa con respuesta perdida | '),
+        'Rename retry must finish the same deal without issuing a new POST');
 
     $patch = brevo_existing_deal_changes([
         'attributes' => ['deal_name' => 'Nombre validado por ventas', 'fixture_priority' => 'p1', 'amount' => 1000]
