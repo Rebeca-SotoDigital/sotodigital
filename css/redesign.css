@@ -444,6 +444,35 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 }
 .home-page .led-photo img { display: block; border-radius: 9px; }
 
+/* Hero holds under the fixed header for a short scroll, then leaves with the page.
+   The wrapper's extra height is the hold distance; the negative margin cancels
+   the gap, so the next section slides behind the hero meanwhile. The hold stays
+   below that section's top padding (96px, 64px on mobile) so no text is covered. */
+@media (prefers-reduced-motion: no-preference) {
+    .home-page .hero-hold {
+        --hero-hold: 88px;
+        margin-bottom: calc(-1 * var(--hero-hold));
+    }
+    .home-page .hero-hold::after {
+        content: "";
+        display: block;
+        height: var(--hero-hold);
+    }
+    .home-page #hero {
+        position: sticky;
+        top: 94px;
+        z-index: 2;
+        box-shadow: 0 14px 28px #1937470f;
+    }
+}
+@media (max-width: 992px) and (prefers-reduced-motion: no-preference) {
+    .home-page #hero { top: 80px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+    .home-page .hero-hold { --hero-hold: 56px; }
+    .home-page #hero { top: 74px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .home-page .section-arrive { animation: home-section-arrive .52s ease-out backwards; }
     .home-page .section-arrive:focus-within { animation: none; }

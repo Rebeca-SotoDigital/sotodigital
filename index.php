@@ -8,6 +8,7 @@ $includeLocalBusiness = true;
 include 'includes/header.php';
 ?>
 <main id="contenido" class="home-page">
+<div class="hero-hold">
 <section id="hero" class="new-hero">
     <div class="container">
         <div class="hero-copy">
@@ -20,6 +21,7 @@ include 'includes/header.php';
         </div>
     </div>
 </section>
+</div>
 <section id="soluciones">
     <div class="container">
         <div class="section-heading"><h2>¿Dónde estás? <span class="muted-heading">¿A dónde quieres llegar?</span></h2></div>
