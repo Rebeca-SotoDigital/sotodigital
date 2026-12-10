@@ -48,13 +48,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const home = document.querySelector(".home-page");
     // Reveal smaller groups on the home page so they also enter in sequence on narrow screens.
     const targets = home
-        ? home.querySelectorAll(".section-heading, .solution-card, .service-row, .project-card, .led-photo, .led-copy, .process-grid article, .faq-list details, .team-grid article, #contacto > .container")
+        ? home.querySelectorAll(".section-heading, .service-row, .project-card, .led-photo, .led-copy, .process-grid article, .faq-list details, .team-grid article, #contacto > .container")
         : document.querySelectorAll("#contenido > section:not(#hero) > .container");
     targets.forEach(target => {
         if (target.getBoundingClientRect().top >= window.innerHeight) {
             revealObserver.observe(target);
         }
     });
+
+    // "¿Dónde estás?" cards are visible from the start. Every time the group crosses
+    // the middle of the screen, scrolling down or up, they vanish and bounce back in
+    // one by one. The first report (page load) is ignored, so nothing moves on load.
+    const solutions = home && home.querySelector(".solutions-grid");
+    if (solutions) {
+        let loaded = false;
+        const cardsObserver = new IntersectionObserver(([entry]) => {
+            if (!loaded) {
+                loaded = true;
+                return;
+            }
+            if (!entry.isIntersecting) return;
+            solutions.classList.remove("cards-arrive");
+            void solutions.offsetWidth; // restart the animation
+            solutions.classList.add("cards-arrive");
+        }, { rootMargin: "-49% 0px -50% 0px" });
+        cardsObserver.observe(solutions);
+    }
 });
 
 document.addEventListener("DOMContentLoaded", () => {
