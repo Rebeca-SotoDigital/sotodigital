@@ -64,7 +64,7 @@ include __DIR__ . '/header.php';
                 <?php endforeach; ?>
             <?php endif; ?>
             <?php if (!empty($detail['testimonial'])): ?>
-                <h2>Testimonio</h2>
+                <h2>Testimonio<?= isset($detail['testimonialAuthor']) ? ' de ' . $escape($detail['testimonialAuthor']) : '' ?></h2>
                 <blockquote><p><?= $escape($detail['testimonial']) ?></p></blockquote>
             <?php elseif (!empty($detail['testimonialPending'])): ?>
                 <h2>Testimonio</h2>

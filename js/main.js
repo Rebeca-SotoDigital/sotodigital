@@ -57,6 +57,79 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+    const track = document.getElementById("testimonios-lista");
+    if (!track) return;
+
+    const controls = document.querySelector("[data-testimonials-controls]");
+    const toggle = controls.querySelector("[data-testimonials-toggle]");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let playing = !reducedMotion.matches;
+    let hovered = false;
+    let inView = !("IntersectionObserver" in window);
+    let timer;
+
+    const cardStep = () => {
+        const [first, second] = track.children;
+        return second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    };
+    const lastPage = () => Math.max(0, Math.round((track.scrollWidth - track.clientWidth) / cardStep()));
+    const currentPage = () => Math.min(lastPage(), Math.round(track.scrollLeft / cardStep()));
+    const goTo = (page) => {
+        const pages = lastPage() + 1;
+        const target = ((page % pages) + pages) % pages;
+        track.scrollTo({ left: target * cardStep(), behavior: reducedMotion.matches ? "auto" : "smooth" });
+    };
+    const scheduleRotation = () => {
+        window.clearTimeout(timer);
+        if (!playing || hovered || !inView || document.hidden || track.matches(":focus-within")) return;
+        timer = window.setTimeout(() => {
+            goTo(currentPage() + 1);
+            scheduleRotation();
+        }, 6000);
+    };
+    const setPlaying = (state) => {
+        playing = state;
+        toggle.dataset.state = state ? "playing" : "paused";
+        toggle.setAttribute("aria-label", state ? "Pausar rotación de testimonios" : "Reproducir testimonios");
+        toggle.title = state ? "Pausar" : "Reproducir";
+        scheduleRotation();
+    };
+
+    controls.querySelectorAll("[data-testimonials-nav]").forEach(button => button.addEventListener("click", () => {
+        goTo(currentPage() + (button.dataset.testimonialsNav === "next" ? 1 : -1));
+        scheduleRotation();
+    }));
+    toggle.addEventListener("click", () => setPlaying(!playing));
+    track.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse") return;
+        hovered = true;
+        scheduleRotation();
+    });
+    track.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "mouse") return;
+        hovered = false;
+        scheduleRotation();
+    });
+    track.addEventListener("focusin", scheduleRotation);
+    track.addEventListener("focusout", () => window.requestAnimationFrame(scheduleRotation));
+    document.addEventListener("visibilitychange", scheduleRotation);
+    reducedMotion.addEventListener("change", () => {
+        if (reducedMotion.matches && playing) setPlaying(false);
+    });
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            scheduleRotation();
+        });
+        observer.observe(track);
+    }
+
+    setPlaying(playing);
+    controls.hidden = false;
+});
+
 // Play presentation videos while visible; respect a manual pause.
 document.addEventListener("DOMContentLoaded", () => {
     if (!("IntersectionObserver" in window)) return;

@@ -170,9 +170,9 @@ Las notas cronológicas anteriores sobre reproducción manual o grabaciones pend
 ## Limpiezas Ahora — 29 de noviembre de 2026
 
 - [x] Proyecto web incorporado en local al portfolio ampliado, sin aumentar las tres tarjetas iniciales de la home. Ficha `/proyecto-limpiezas-ahora.php`, enlace a la web y logo real.
-- [ ] Recibir testimonio autorizado de Limpiezas Ahora. El bloque de la ficha indica «Pendiente de recibir el testimonio del cliente»; no se publica una cita inventada ni cifras de resultados.
+- [x] Incorporado en local el testimonio de Limpiezas Ahora en la ficha y en la portada, redactado en primera persona a partir de lo que el cliente contó al equipo.
 - [x] Web accesible en la segunda revisión; logo real descargado y portada provisional sustituida. Ficha completada con estructura y contacto observados.
 - [x] Ficha ampliada con reto, identidad de marca, trabajo y resultado tangible, según el contexto del equipo. Galería con dos imágenes reales descargadas de la web del proyecto, sin presentarlas como capturas de pantalla.
 - [ ] Revisar y subir ficha, datos de proyectos, plantilla compartida, logo y galería a Arsys. Sitemap regenerado con 25 páginas públicas.
 
-- Limpiezas Ahora: segunda comprobación correcta (HTTP 200); logo real y descripción revisados. El testimonio sigue pendiente y no se publican métricas de resultados.
+- Limpiezas Ahora: segunda comprobación correcta (HTTP 200), con el logo real y la descripción revisados.

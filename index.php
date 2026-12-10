@@ -110,6 +110,48 @@ include 'includes/header.php';
     </div>
 </section>
 <?php $showTeamPresentation = true; include __DIR__.'/includes/team-section.php'; ?>
+<?php
+$testimonialProjects = array_filter($projectItems, static function ($project) use ($projectDetails) {
+    return $project['kind'] === 'Cliente' && !empty($projectDetails[$project['theme']]['testimonial']);
+});
+$hasMoreTestimonials = count($testimonialProjects) > 2;
+if ($testimonialProjects):
+?>
+<section id="testimonios" class="testimonials-section" aria-labelledby="testimonios-titulo">
+    <div class="container testimonials-layout">
+        <h2 id="testimonios-titulo">Lo que dicen nuestros clientes</h2>
+        <div class="testimonials-viewport">
+            <div class="testimonials-list<?= $hasMoreTestimonials ? ' testimonials-track' : '' ?>"<?= $hasMoreTestimonials ? ' id="testimonios-lista" tabindex="0"' : '' ?>>
+                <?php foreach ($testimonialProjects as $testimonialProject): ?>
+                    <?php
+                    $testimonialCase = $projectDetails[$testimonialProject['theme']];
+                    $testimonialLogo = $testimonialCase['cover'] ?? null;
+                    ?>
+                    <figure class="testimonial">
+                        <span class="testimonial-mark" aria-hidden="true">“</span>
+                        <blockquote class="testimonial-text"><p><?= $escape($testimonialCase['testimonial']) ?></p></blockquote>
+                        <figcaption>
+                            <?php if ($testimonialLogo): ?>
+                                <img class="testimonial-logo" src="/img/optimized/projects/<?= $escape($testimonialLogo['file']) ?>"
+                                     width="<?= (int) $testimonialLogo['width'] ?>" height="<?= (int) $testimonialLogo['height'] ?>"
+                                     alt="" loading="lazy" decoding="async">
+                            <?php endif; ?>
+                            <a href="/<?= $escape($testimonialCase['slug']) ?>.php"><?= $escape($testimonialCase['testimonialAuthor'] ?? $testimonialProject['name']) ?></a>
+                        </figcaption>
+                    </figure>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($hasMoreTestimonials): ?>
+                <div class="testimonials-controls" role="group" aria-label="Controles de los testimonios" data-testimonials-controls hidden>
+                    <button type="button" aria-label="Testimonio anterior" title="Anterior" aria-controls="testimonios-lista" data-testimonials-nav="prev"></button>
+                    <button type="button" aria-label="Pausar rotación de testimonios" title="Pausar" aria-controls="testimonios-lista" data-testimonials-toggle data-state="playing"></button>
+                    <button type="button" aria-label="Testimonio siguiente" title="Siguiente" aria-controls="testimonios-lista" data-testimonials-nav="next"></button>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 <section id="preguntas" class="faq-section">
     <div class="container faq-layout">
         <h2>Preguntas frecuentes</h2>

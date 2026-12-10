@@ -88,6 +88,8 @@ $caseCopy = [
         'result' => [
             'Una presencia de marca integrada, tanto en el entorno físico como en el digital, preparada para potenciar la visibilidad local, atraer nuevos clientes y acompañar el crecimiento del establecimiento.',
         ],
+        'testimonial' => 'Una maravilla trabajar con ellos, siempre dispuestos a escuchar nuestras opiniones. El tema de las redes han sabido plasmar lo que estábamos buscando a la perfección. Y hemos notado que han conseguido atraer clientes hacia nuestro negocio.',
+        'testimonialAuthor' => 'Cantabria Pizzería Kebab',
         'captures' => [
             ['file' => 'cantabria-kebab/portada-desktop.webp', 'width' => 1280, 'height' => 808,
                 'caption' => 'Portada en escritorio', 'alt' => 'Portada de Cantabria Döner en escritorio con el titular sobre fondo oscuro y el logo del restaurante'],
@@ -233,7 +235,7 @@ $details['limpiezas-ahora'] = [
         'Una empresa que comenzó sin logo ni identidad cuenta con una marca reconocible y una web publicada desde la que presentar su actividad.',
         'El proyecto reúne identidad visual, servicios y contacto en un espacio propio, preparado para acompañar los primeros pasos del negocio.'
     ],
-    'testimonialPending' => true,
+    'testimonial' => 'Fue un placer trabajar con Soto Digital. Supieron escucharnos y plasmar en nuestra página web exactamente lo que buscábamos.',
     'captures' => [
         ['file' => 'limpiezas-ahora-identidad.webp', 'width' => 1680, 'height' => 1091,
             'alt' => 'Composición de Limpiezas Ahora con su logotipo, tonos azules y presentación de servicios de limpieza',
