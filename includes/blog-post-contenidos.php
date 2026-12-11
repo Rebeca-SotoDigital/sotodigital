@@ -37,10 +37,13 @@ HTML,
             'html' => <<<'HTML'
 <p>Imagina que en un taller preguntan a menudo «¿Cuánto tarda una reparación de chapa?». La respuesta puede explicar qué influye en el plazo, como el alcance del daño, la disponibilidad de piezas o la carga de trabajo del taller. Después puedes indicar qué información necesitas para dar una estimación ajustada al vehículo.</p>
 HTML,
-            'example_heading' => 'Un ejemplo para un taller de carrocería',
+            'example_heading' => 'Así lo hacemos en Soto Carrocerías, nuestro taller',
             'example_paragraphs' => [
-                '«¿Qué hago si me han dado un golpe?» puede convertirse en una guía para preparar la consulta al taller. Explica qué fotos del daño ayudan, qué datos del vehículo hacen falta y cómo solicitar una valoración.',
-                'El antes y después de una reparación puede ser un caso del mismo servicio. Explica qué piezas se repararon y por qué, y acompaña las fotos con un enlace a la página de chapa y pintura.',
+                'Soto Carrocerías es nuestro taller de chapa y pintura en Maliaño, con trayectoria desde 1985. Su comunicación se apoya en contenido real del día a día: vídeos y fotos del trabajo, de la técnica y del resultado de cada reparación.',
+                'La web organiza esa información por servicios, como chapa y pintura, trabajo con aseguradoras o restauración de clásicos, y la conecta con la forma de pedir presupuesto. Preguntas como «¿Qué hago si me han dado un golpe?» encajan ahí como guía: qué fotos del daño ayudan, qué datos del vehículo hacen falta y cómo solicitar una valoración.',
+            ],
+            'example_links' => [
+                ['label' => 'Ver el proyecto de Soto Carrocerías', 'url' => '/proyecto-soto-carrocerias.php'],
             ],
         ],
         [
