@@ -181,6 +181,17 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 #pantalla h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); margin: .3em 0; }
 #pantalla p { margin-bottom: 1rem; color: #42515e; }
 .faq-list summary, .faq-list details p { font-size: 1rem; color: #263c49; }
+.cookie-buttons .btn-link {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: .9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+/* logo-480.png carries a transparent left margin (87 of 480 px, 18.1 %); shift the
+   image by that amount of its own width so the drawing lines up with the content. */
+.logo img { translate: -18.1% 0; }
 .faq-list summary > span { flex: none; }
 
 .testimonials-section {
@@ -264,8 +275,8 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 .testimonial-logo {
     flex: none;
     width: auto;
-    max-width: clamp(44px, 5vw, 64px);
-    height: clamp(28px, 4vw, 36px);
+    max-width: clamp(96px, 11vw, 140px);
+    height: clamp(44px, 5vw, 60px);
     object-fit: contain;
     object-position: left center;
 }
@@ -283,12 +294,16 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     overflow-wrap: anywhere;
 }
 .testimonial-text p { margin: 0; }
+/* Client first (logo + name), then the quote from the top: cards with a short
+   quote end with calm space instead of a gap in the middle. */
 .testimonial figcaption {
+    order: -1;
     display: flex;
     align-items: center;
-    gap: clamp(6px, 1vw, 10px);
-    margin-top: auto;
-    padding-top: 8px;
+    gap: clamp(10px, 1.5vw, 16px);
+    margin-bottom: clamp(12px, 1.6vw, 18px);
+    padding-bottom: clamp(12px, 1.6vw, 18px);
+    border-bottom: 1px solid #eee7dc;
     overflow-wrap: anywhere;
 }
 .testimonial figcaption a {
@@ -397,6 +412,7 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
         radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
         #fafbf9;
 }
+.home-page #hero h1 { letter-spacing: -.035em; }
 .home-page #hero h1 > span {
     background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
     -webkit-box-decoration-break: clone;
@@ -550,7 +566,8 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     border-bottom: 3px solid var(--project-logo-bg);
 }
 .project-intro .project-back { color: #f0f6f8; }
-.project-back::before { content: ""; width: .65rem; height: 2px; background: #a6e4fa; }
+.project-back::before { content: "←"; color: #a6e4fa; }
+.project-intro .project-back { gap: 8px; }
 .project-intro-copy { margin-top: clamp(22px, 4vw, 48px); }
 .project-intro .project-intro-copy h1 {
     margin: 0 0 .22em;
@@ -585,6 +602,35 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     }
     .project-intro-copy { max-width: 58%; }
 }
+/* Client logo in the project header, on a white card so any logo reads well. */
+.project-intro-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px clamp(24px, 5vw, 64px);
+}
+.project-intro-body .project-intro-copy { flex: 1 1 26rem; }
+.project-intro-logo {
+    display: grid;
+    place-items: center;
+    width: clamp(180px, 26vw, 320px);
+    aspect-ratio: 16 / 10;
+    padding: clamp(18px, 2.5vw, 32px);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px #0a17202e;
+}
+.project-intro-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+@media (max-width: 700px) {
+    .project-intro-logo { width: 180px; order: -1; margin-top: 18px; }
+}
+/* Comfortable reading width for the case study text; the gallery keeps the full width. */
+.case-detail > .container > :is(h2, p, blockquote) { max-width: 70ch; }
 
 .team-grid article { text-align: center; }
 .team-grid img,
@@ -604,7 +650,11 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 .home-page .service-row { color: inherit; text-decoration: none; border-radius: 8px; }
 .home-page .service-row:hover h3, .home-page .service-row:focus-visible h3 { color: #00658b; }
 .home-page .service-card-link::after { content: none; }
-.home-page .service-card-more { display: inline-flex; align-items: center; min-height: 44px; bottom: 8px; font-size: .95rem; text-decoration: none; }
+.home-page .service-card-more { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; text-decoration: none; }
+/* "Ver más" sits right under the service title, so rows no longer keep an empty band. */
+.home-page #servicios .service-row { padding-bottom: 22px; }
+.home-page #servicios .service-card-more { position: static; margin-top: 2px; }
+.home-page #servicios .service-card-link { display: flex; flex-direction: column; align-items: flex-start; }
 .home-page .response-promise { margin-top: 20px; font-weight: 700; color: #142b53; }
 .projects-more { margin-top: 28px; }
 .projects-more > summary { width: fit-content; min-height: 48px; padding: 12px 20px; margin-inline: auto; border: 1px solid #00658b; border-radius: 8px; color: #00658b; font-weight: 700; cursor: pointer; }
@@ -676,7 +726,9 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     background-color: #e8f3f8;
 }
 
-.team-presentation { max-width: 860px; margin: 32px auto; }
+.team-section .container > p { max-width: 70ch; }
+.team-section .container > p + p { margin-top: 1em; }
+.team-presentation { max-width: 860px; margin: 32px auto; text-align: center; }
 .team-presentation h3 { margin-bottom: 8px; }
 .team-presentation video { display: block; width: auto; max-width: 100%; max-height: 680px; height: auto; margin: 20px auto 0; border-radius: 16px; background: #142b53; }
 .team-presentation figcaption { margin-top: 10px; font-size: .875rem; color: #536573; }

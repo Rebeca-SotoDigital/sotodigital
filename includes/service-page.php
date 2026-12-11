@@ -35,7 +35,7 @@ $returnSections = [
     'pantalla-led-raos' => 'pantalla',
 ];
 $returnUrl = '/#' . $returnSections[$service['slug']];
-$returnLabel = $service['slug'] === 'pantalla-led-raos' ? 'Volver a la pantalla LED' : 'Volver a servicios';
+$returnLabel = $service['slug'] === 'pantalla-led-raos' ? 'Pantalla LED' : 'Servicios';
 $pageStructuredData = [
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -61,8 +61,7 @@ include __DIR__ . '/header.php';
 <main id="contenido" class="service-page">
     <section class="service-intro">
         <div class="container">
-            <a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a>
-            <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
+            <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="<?= $escape($returnUrl) ?>"><?= $escape($returnLabel) ?></a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
             <span class="section-subtitle"><?= $escape($service['label']) ?></span>
             <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1>
             <p class="service-lead"><?= $escape($service['intro']) ?></p>

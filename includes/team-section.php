@@ -4,7 +4,7 @@ $teamMembers = array_filter($teamContent['team'] ?? [], static function($member)
 if ($teamMembers):
 $teamEscape=static function($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');};
 ?>
-<section class="team-section"><div class="container"><h2>Las personas detrás de tu proyecto</h2><p>Hablarás con nosotros desde la primera conversación. Revisaremos tu negocio y te explicaremos qué proponemos y por qué.</p><p>En Soto Digital trabajamos en webs, redes y marcas tanto para clientes como para nuestros propios negocios. Esa perspectiva nos lleva a mirar más allá de una pieza: cómo se presenta la oferta, cómo se facilita el contacto y qué necesita la persona para decidir. Desde Cantabria, trabajamos contigo por videollamada estés donde estés en España.</p><?php if (!empty($showTeamPresentation) && is_file(__DIR__.'/../img/videos/presentacion-soto-digital.mp4')): ?>
+<section class="team-section"><div class="container"><span class="section-subtitle">Equipo</span><h2>Las personas detrás de tu proyecto</h2><p>Hablarás con nosotros desde la primera conversación. Revisaremos tu negocio y te explicaremos qué proponemos y por qué.</p><p>En Soto Digital trabajamos en webs, redes y marcas tanto para clientes como para nuestros propios negocios. Esa perspectiva nos lleva a mirar más allá de una pieza: cómo se presenta la oferta, cómo se facilita el contacto y qué necesita la persona para decidir. Desde Cantabria, trabajamos contigo por videollamada estés donde estés en España.</p><?php if (!empty($showTeamPresentation) && is_file(__DIR__.'/../img/videos/presentacion-soto-digital.mp4')): ?>
 <figure class="team-presentation">
  <h3>Conoce a Soto Digital</h3>
  <p>Rebeca te cuenta cómo podemos ayudarte y cómo trabajamos contigo.</p>

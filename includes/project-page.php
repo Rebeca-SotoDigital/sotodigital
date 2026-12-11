@@ -26,6 +26,7 @@ include __DIR__ . '/header.php';
     <section class="service-intro project-intro project-theme-<?= $escape($projectTheme) ?>">
         <div class="container">
             <a class="text-link project-back" href="/#proyectos">Volver a proyectos</a>
+            <div class="project-intro-body">
             <div class="project-intro-copy">
                 <h1><?= $escape($project['name']) ?></h1>
                 <p class="service-lead"><?= $escape($detail['phrase']) ?></p>
@@ -42,6 +43,14 @@ include __DIR__ . '/header.php';
                         </li>
                     <?php endforeach; ?>
                 </ul>
+            </div>
+            <?php if (!empty($detail['cover']['file'])): ?>
+                <div class="project-intro-logo">
+                    <img src="/img/optimized/projects/<?= $escape($detail['cover']['file']) ?>"
+                         width="<?= (int) $detail['cover']['width'] ?>" height="<?= (int) $detail['cover']['height'] ?>"
+                         alt="<?= $escape($detail['cover']['alt'] ?? 'Logo de ' . $project['name']) ?>">
+                </div>
+            <?php endif; ?>
             </div>
         </div>
     </section>

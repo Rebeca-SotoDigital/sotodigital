@@ -24,7 +24,7 @@ include 'includes/header.php';
 </div>
 <section id="soluciones">
     <div class="container">
-        <div class="section-heading"><h2>¿Dónde estás? <span class="muted-heading">¿A dónde quieres llegar?</span></h2></div>
+        <div class="section-heading"><div><span class="section-subtitle">Tu objetivo</span><h2>¿Dónde estás? <span class="muted-heading">¿A dónde quieres llegar?</span></h2></div></div>
         <div class="solutions-grid">
             <a class="solution-card solution-dark" href="<?= $escape(SOTO_SERVICES['servicio-visibilidad'][1]) ?>">
                 <h3>Quiero que<br> <strong>me conozcan</strong></h3>
@@ -43,7 +43,7 @@ include 'includes/header.php';
 </section>
 <section id="servicios" class="bg-soft">
     <div class="container">
-        <div class="section-heading"><h2>Servicios</h2></div>
+        <div class="section-heading"><div><span class="section-subtitle">Qué hacemos</span><h2>Servicios</h2></div></div>
         <div class="service-list">
             <?php foreach (SOTO_SERVICES as $id => $entry): ?>
                 <?php if (!isset($entry[2])) continue; ?>
@@ -63,7 +63,7 @@ include 'includes/header.php';
 </section>
 <section id="diagnostico" class="bg-soft">
     <div class="container campaign-split">
-        <div><h2>¿Qué puede mejorar en tu negocio?</h2><p>Respóndenos a unas preguntas y te enviamos una propuesta gratuita y sin compromiso.</p>
+        <div><span class="section-subtitle">Propuesta gratuita</span><h2>¿Qué puede mejorar en tu negocio?</h2><p>Respóndenos a unas preguntas y te enviamos una propuesta gratuita y sin compromiso.</p>
         <figure class="contact-process-video">
             <h3>¿Qué pasa cuando contactas con nosotros?</h3>
             <video controls muted playsinline preload="none" width="720" height="1280" data-viewport-video poster="/img/videos/que-pasa-cuando-contactas-portada.jpg" aria-label="Rebeca explica qué pasa después de contactar con Soto Digital">
@@ -96,7 +96,7 @@ include 'includes/header.php';
 </section>
 <section id="proceso" class="process-section">
     <div class="container">
-        <div class="section-heading"><h2>Un equipo contigo. Un plan para avanzar.</h2></div>
+        <div class="section-heading"><div><span class="section-subtitle">Cómo trabajamos</span><h2>Un equipo contigo. Un plan para avanzar.</h2></div></div>
         <div class="process-grid">
             <article><h3>1. Primero, tu negocio.</h3><p>Nos cuentas dónde estás, qué necesitas y qué quieres conseguir.</p></article>
             <article><h3>2. Un camino claro.</h3><p>Definimos las acciones, los servicios y una propuesta ajustada a tus objetivos.</p></article>
@@ -106,6 +106,7 @@ include 'includes/header.php';
 </section>
 <section id="contacto" class="contact-section">
     <div class="container">
+        <span class="section-subtitle">El siguiente paso</span>
         <h2>Hagamos que <span><strong>pase algo.</strong></span></h2>
         <p>Dinos dónde estás, cuéntanos qué buscas y nosotros te ayudamos a llegar.</p>
         <a href="#diagnostico" class="btn btn-accent"><?= SOTO_PROPOSAL_CTA ?></a>
@@ -121,7 +122,7 @@ if ($testimonialProjects):
 ?>
 <section id="testimonios" class="testimonials-section" aria-labelledby="testimonios-titulo">
     <div class="container testimonials-layout">
-        <h2 id="testimonios-titulo">Lo que dicen nuestros clientes</h2>
+        <div><span class="section-subtitle">Opiniones de clientes</span><h2 id="testimonios-titulo">Lo que dicen nuestros clientes</h2></div>
         <div class="testimonials-viewport">
             <div class="testimonials-list<?= $hasMoreTestimonials ? ' testimonials-track' : '' ?>"<?= $hasMoreTestimonials ? ' id="testimonios-lista" tabindex="0"' : '' ?>>
                 <?php foreach ($testimonialProjects as $testimonialProject): ?>
@@ -156,7 +157,7 @@ if ($testimonialProjects):
 <?php endif; ?>
 <section id="preguntas" class="faq-section">
     <div class="container faq-layout">
-        <h2>Preguntas frecuentes</h2>
+        <div><span class="section-subtitle">Antes de empezar</span><h2>Preguntas frecuentes</h2></div>
         <div class="faq-list">
             <details><summary>¿Puedo contratar un solo servicio?<span aria-hidden="true">+</span></summary><p>Sí. Puedes empezar por lo que más necesites, por ejemplo solo la web o solo las campañas, y ampliar cuando quieras.</p></details>
             <details><summary>No sé qué necesita mi negocio. ¿Me ayudáis?<span aria-hidden="true">+</span></summary><p>Claro. Cuéntanos en qué punto estás y te proponemos por dónde empezar, sin compromiso.</p></details>
