@@ -4,8 +4,13 @@ $pageDescription = 'Información sobre cookies, almacenamiento técnico, medici�
 $canonicalPath = '/cookies.php';
 include 'includes/header.php';
 ?>
-<main id="contenido"><section class="legal-section"><div class="container legal-container">
-<span class="section-subtitle">Información legal</span><h1>Política de Cookies</h1>
+<main id="contenido" class="legal-page">
+<section class="legal-hero"><div class="container">
+    <nav class="blog-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><span>Información legal</span><span aria-hidden="true"> / </span><span aria-current="page">Cookies</span></nav>
+    <span class="section-subtitle">INFORMACIÓN LEGAL</span>
+    <h1>Política de <span>cookies</span></h1>
+</div></section>
+<section class="legal-section"><div class="container legal-container">
 <p class="legal-intro">El responsable de esta web es Soto Digital S.L., NIF B05897236, con domicilio en Calle Galera 41, Polígono de Raos, 39600 Maliaño, Cantabria. Puedes contactar para cuestiones de privacidad en <a href="mailto:info@soto-digital.com">info@soto-digital.com</a>.</p>
 <h2>Cookies y almacenamiento del navegador</h2>
 <p>Las cookies y tecnologías similares permiten mantener una sesión, recordar tus preferencias y, si lo autorizas y están configuradas las herramientas, medir visitas y campañas o identificar empresas visitantes.</p>
@@ -38,5 +43,6 @@ include 'includes/header.php';
 <li><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Privacidad de Cloudflare</a></li>
 <li><a href="https://www.dealfront.com/privacy-notice/" target="_blank" rel="noopener noreferrer">Privacidad de Dealfront</a></li>
 </ul>
+<nav class="legal-related" aria-label="Otros textos legales"><h2>Otros textos legales</h2><ul><li><a href="/aviso-legal.php">Aviso legal</a></li><li><a href="/privacidad.php">Política de privacidad</a></li></ul></nav>
 </div></section></main>
 <?php include 'includes/footer.php'; ?>

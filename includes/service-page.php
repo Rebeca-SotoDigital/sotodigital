@@ -65,7 +65,25 @@ include __DIR__ . '/header.php';
             <?php if (!$serviceIsLed): ?><div class="service-intro-copy"><?php endif; ?>
             <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="<?= $escape($returnUrl) ?>"><?= $escape($returnLabel) ?></a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
             <span class="section-subtitle"><?= $escape($service['label']) ?></span>
-            <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1>
+            <?php
+            // Same highlight as the home, blog and campaign titles: one phrase in blue with the yellow underline. The LED page keeps its own branch.
+            $serviceHeadingHighlights = [
+                'diseno-web' => 'empresas y negocios',
+                'publicidad-digital' => 'dirección',
+                'google-ads' => 'un plan para tu negocio',
+                'meta-ads' => 'dar a conocer tu propuesta',
+                'chatgpt-ads' => 'ChatGPT Ads',
+                'seo-sem' => 'encuentren tu negocio',
+                'redes-sociales' => 'redes sociales',
+                'branding' => 'diseño gráfico',
+                'email-marketing' => 'seguir en contacto',
+                'marketing-contenidos' => 'da voz a tu negocio',
+            ];
+            $serviceHighlight = $serviceIsLed ? null : ($serviceHeadingHighlights[$service['slug']] ?? null);
+            $serviceHighlightAt = $serviceHighlight !== null ? mb_strpos($service['heading'], $serviceHighlight) : false;
+            ?>
+            <?php if ($serviceHighlightAt !== false): ?><h1 class="service-heading-highlight"><?= $escape(mb_substr($service['heading'], 0, $serviceHighlightAt)) ?><span><?= $escape($serviceHighlight) ?></span><?= $escape(mb_substr($service['heading'], $serviceHighlightAt + mb_strlen($serviceHighlight))) ?></h1><?php else: ?>
+            <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1><?php endif; ?>
             <p class="service-lead"><?= $escape($service['intro']) ?></p>
             <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
             <?php if (!$serviceIsLed): ?></div><?php $heroTeamHref = '/#equipo'; include __DIR__ . '/hero-team.php'; endif; ?>

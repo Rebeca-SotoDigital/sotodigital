@@ -12,3 +12,21 @@ body.campaign-body > header, body.campaign-body > footer { flex-shrink: 0; }
 .thanks-page a:focus-visible, .campaign-body .thanks-home:focus-visible { outline: 3px solid #1786af; outline-offset: 5px; }
 .campaign-body .thanks-home { background: transparent; color: #075d7c; border: 1px solid #075d7c; }
 .campaign-body .thanks-home:hover { background: #e8f3f8; }
+
+/* Same language as the rest of the site: home gradient, black title with the blue/yellow highlight, white card with the yellow accent, yellow button. */
+.thanks-page { background:
+    radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
+    radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
+    #fafbf9; }
+.thanks-page h1 { color: #000; letter-spacing: -.035em; }
+.thanks-page h1 > span {
+    color: #007baa;
+    background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.thanks-check circle { fill: #fff; stroke: #087ba5; }
+.thanks-check path { stroke: #087ba5; }
+.thanks-next { background: #fff; border-left: 4px solid #ffe44d; border-radius: 8px; box-shadow: 0 10px 30px rgba(17,44,59,.06); }
+.thanks-next a.btn { margin-top: 6px; padding: 12px 22px; text-decoration: none; color: #172832 !important; background: #ffe44d; }
+.thanks-next a.btn:hover { background: #ffd919; }

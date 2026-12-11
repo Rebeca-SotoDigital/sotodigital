@@ -30,11 +30,11 @@ include __DIR__ . '/../includes/header.php';
 <main id="contenido" class="thanks-page">
     <section><div class="container campaign-thanks">
         <svg class="thanks-check" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#e8f3f8" stroke="#1786af" stroke-width="2"/><path d="m19 32 9 9 18-19" fill="none" stroke="#142b53" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <h1>¡Recibido! Gracias por tu solicitud.</h1>
+        <h1>¡Recibido! <span>Gracias por tu solicitud.</span></h1>
         <?php if ($slug === 'pantalla-led'): ?><p>Hemos registrado tu interés en la pantalla LED de Raos. El proyecto todavía no está disponible para contratar. Te informaremos cuando podamos confirmar disponibilidad y condiciones. No implica reserva ni pago.</p><?php endif; ?>
         <?php if ($slug !== 'pantalla-led'): ?><p>Hemos recibido tu solicitud y nuestro equipo la revisará con calma para preparar una propuesta pensada para tu negocio.</p><?php endif; ?>
         <?php if ($senderEmail !== ''): ?><p class="thanks-email">Revisa tu bandeja de entrada (y también la carpeta de spam) por si te escribimos.</p><?php else: ?><!-- TODO: confirmar CAMPAIGN_MAIL_FROM en la configuración privada para mostrar el remitente real. --><?php endif; ?>
-        <aside class="thanks-next" aria-label="Conoce nuestro trabajo"><h2>Conoce lo que hacemos</h2><p>Mientras tanto, puedes ver algunos de nuestros proyectos de web, marca y comunicación.</p><a href="<?= $thanksEscape(soto_path('/#proyectos')) ?>">Ver nuestros proyectos</a></aside>
+        <aside class="thanks-next" aria-label="Conoce nuestro trabajo"><h2>Conoce lo que hacemos</h2><p>Mientras tanto, puedes ver algunos de nuestros proyectos de web, marca y comunicación.</p><a class="btn btn-accent" href="<?= $thanksEscape(soto_path('/#proyectos')) ?>">Ver nuestros proyectos</a></aside>
     </div></section>
 </main>
 <?php if ($receipt): ?><script id="soto-lead-receipt" type="application/json"><?= json_encode(['id' => $receipt['id']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><?php endif; ?>

@@ -5,11 +5,13 @@ $canonicalPath = '/aviso-legal.php';
 include 'includes/header.php';
 ?>
 
-<main id="contenido">
-<section class="legal-section">
-    <div class="container legal-container">
-        <span class="section-subtitle">Información legal</span>
-        <h1>Aviso Legal</h1>
+<main id="contenido" class="legal-page">
+<section class="legal-hero"><div class="container">
+    <nav class="blog-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><span>Información legal</span><span aria-hidden="true"> / </span><span aria-current="page">Aviso legal</span></nav>
+    <span class="section-subtitle">INFORMACIÓN LEGAL</span>
+    <h1>Aviso <span>legal</span></h1>
+</div></section>
+<section class="legal-section"><div class="container legal-container">
         <p class="legal-intro">
             En cumplimiento con el deber de información recogido en la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y del Comercio Electrónico (LSSI-CE), se facilitan a continuación los datos identificativos del titular de este sitio web.
         </p>
@@ -57,7 +59,8 @@ include 'includes/header.php';
         <p>
             El presente aviso legal se rige íntegramente por la legislación española.
         </p>
-    </div>
+    <nav class="legal-related" aria-label="Otros textos legales"><h2>Otros textos legales</h2><ul><li><a href="/privacidad.php">Política de privacidad</a></li><li><a href="/cookies.php">Política de cookies</a></li></ul></nav>
+</div>
 </section>
 </main>
 

@@ -6,17 +6,17 @@
 
 /* Same background rhythm as the home: hero gradient, then white and grey alternating, strong blue to close.
    The LED page keeps its own look (it lives on a separate branch). */
-.service-page:not(.service-pantalla-led-raos) > .service-intro {
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > .service-intro {
     background:
         radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
         radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
         #fafbf9;
 }
-.service-page:not(.service-pantalla-led-raos) > section:nth-of-type(even) { background: #fff; }
-.service-page:not(.service-pantalla-led-raos) > section:nth-of-type(odd):not(.service-intro) { background: var(--bg-soft); }
-.service-page:not(.service-pantalla-led-raos) > section.service-close:nth-of-type(n) { background: #087ba5; color: #fff; } /* :nth-of-type(n) lifts it above the odd/even rule */
-.service-page:not(.service-pantalla-led-raos) > .service-close h2,
-.service-page:not(.service-pantalla-led-raos) > .service-close p { color: #fff; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > section:nth-of-type(even) { background: #fff; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > section:nth-of-type(odd):not(.service-intro) { background: var(--bg-soft); }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > section.service-close:nth-of-type(n) { background: #087ba5; color: #fff; } /* :nth-of-type(n) lifts it above the odd/even rule */
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > .service-close h2,
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > .service-close p { color: #fff; }
 
 /* Service hero: copy on the left, founders on the right (as on the home). */
 @media (min-width: 993px) {
@@ -44,13 +44,13 @@
 /* ---- Layout pass on service pages (LED page excluded: separate branch) ---- */
 /* Section intros sit under the heading instead of floating higher on the right. */
 @media (min-width: 701px) {
-    .service-page:not(.service-pantalla-led-raos) .section-heading { display: block; }
-    .service-page:not(.service-pantalla-led-raos) .section-heading > p { max-width: 62ch; margin-top: 16px; font-size: .95rem; }
+    .service-page:not(.service-pantalla-led-raos):not(.project-page) .section-heading { display: block; }
+    .service-page:not(.service-pantalla-led-raos):not(.project-page) .section-heading > p { max-width: 62ch; margin-top: 16px; font-size: .95rem; }
 }
 /* "Explicado por Rebeca": copy centred beside the video, in the same grey as the other section texts. */
-.service-page:not(.service-pantalla-led-raos) .service-explainer .campaign-split { align-items: center; }
-.service-page:not(.service-pantalla-led-raos) .service-explainer .campaign-split > div > p { max-width: 46ch; color: #626975; font-size: 1rem; line-height: 1.8; }
-.service-page:not(.service-pantalla-led-raos) .service-explainer .campaign-split > div > p + p { margin-top: 12px; font-size: .9375rem; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) .service-explainer .campaign-split { align-items: center; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) .service-explainer .campaign-split > div > p { max-width: 46ch; color: #626975; font-size: 1rem; line-height: 1.8; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) .service-explainer .campaign-split > div > p + p { margin-top: 12px; font-size: .9375rem; }
 /* Five items: three on top, two wider below, instead of a lone gap. */
 @media (min-width: 993px) {
     .service-page .process-grid:has(> article:nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -65,5 +65,14 @@
 .service-editorial .process-grid article { padding: 24px; border: 1px solid #e1e6e9; border-radius: 14px; background: #fff; }
 .service-page > section.service-editorial:nth-of-type(even) .process-grid article { background: var(--bg-soft); border-color: transparent; }
 /* Loose link line after the first section (Campañas, ChatGPT Ads): space before the next block. */
-.service-page:not(.service-pantalla-led-raos) > .container { padding-bottom: 72px; }
-.service-page:not(.service-pantalla-led-raos) > .container > p { max-width: 70ch; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > .container { padding-bottom: 72px; }
+.service-page:not(.service-pantalla-led-raos):not(.project-page) > .container > p { max-width: 70ch; }
+
+/* Service titles share the home highlight: black title, one phrase in blue with the yellow underline. */
+.service-intro h1.service-heading-highlight { color: #000; letter-spacing: -.035em; }
+.service-intro h1.service-heading-highlight > span {
+    color: #007baa;
+    background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}

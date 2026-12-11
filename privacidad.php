@@ -4,8 +4,13 @@ $pageDescription = 'Información sobre el tratamiento de solicitudes, proveedore
 $canonicalPath = '/privacidad.php';
 include 'includes/header.php';
 ?>
-<main id="contenido"><section class="legal-section"><div class="container legal-container">
-<span class="section-subtitle">Información legal</span><h1>Política de Privacidad</h1>
+<main id="contenido" class="legal-page">
+<section class="legal-hero"><div class="container">
+    <nav class="blog-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><span>Información legal</span><span aria-hidden="true"> / </span><span aria-current="page">Privacidad</span></nav>
+    <span class="section-subtitle">INFORMACIÓN LEGAL</span>
+    <h1>Política de <span>privacidad</span></h1>
+</div></section>
+<section class="legal-section"><div class="container legal-container">
 <p class="legal-intro">Soto Digital S.L. trata tus datos para atender las solicitudes que nos diriges y gestionar los servicios que contrates. Aquí explicamos qué información utilizamos y cómo puedes ejercer tus derechos.</p>
 <h2>Responsable del tratamiento</h2>
 <div class="company-data-box"><ul>
@@ -57,5 +62,6 @@ include 'includes/header.php';
 <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacidad de Google</a></li>
 <li><a href="https://www.dealfront.com/privacy-notice/" target="_blank" rel="noopener noreferrer">Privacidad de Dealfront</a></li>
 </ul>
+<nav class="legal-related" aria-label="Otros textos legales"><h2>Otros textos legales</h2><ul><li><a href="/aviso-legal.php">Aviso legal</a></li><li><a href="/cookies.php">Política de cookies</a></li></ul></nav>
 </div></section></main>
 <?php include 'includes/footer.php'; ?>

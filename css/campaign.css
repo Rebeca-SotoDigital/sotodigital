@@ -109,3 +109,29 @@
 @media (min-width: 993px) {
     .campaign-body:not(.campaign-pantalla-led) #servicio .campaign-case-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Campaign landings in the home palette (the LED landing keeps its own): warm hero gradient, dark process band, blue closing block with yellow highlight. */
+.campaign-body:not(.campaign-pantalla-led) .campaign-hero {
+    background:
+        radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
+        radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
+        #fafbf9;
+}
+.campaign-body:not(.campaign-pantalla-led) .campaign-process article { border-top-color: #087ba5; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-process article > span { color: #00658b; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-contact { color: #fff; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-contact .section-subtitle { color: #c8f0ff; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-contact h2 { color: #fff; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-contact h2 > span { color: #ffe44d; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-contact p { color: #fff; }
+/* Sections alternate white and grey, so no two neighbours share a background. Before the dark band the order varies by landing,
+   so it follows position; after it, every landing has the same pieces (projects when present, team, questions). */
+.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(even) { background: #fff; }
+.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(odd):not(.campaign-hero) { background: #f6f8fa; }
+.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel:nth-of-type(n):not(.campaign-hero) { background: #17242e; }
+.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel + section:not(.team-section):nth-of-type(n) { background: #f6f8fa; }
+.campaign-body:not(.campaign-pantalla-led) main > section.team-section:nth-of-type(n):not(.campaign-hero) { background: #fff; }
+.campaign-body:not(.campaign-pantalla-led) main > section.faq-section:nth-of-type(n):not(.campaign-hero) { background: #f6f8fa; }
+.campaign-body:not(.campaign-pantalla-led) main > section.campaign-contact:nth-of-type(n):not(.campaign-hero) { background: #087ba5; }
+.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(odd) .campaign-case,
+.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel + section .campaign-case { background: #fff; }
