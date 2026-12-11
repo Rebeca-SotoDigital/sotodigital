@@ -780,3 +780,61 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 @media (max-width: 700px) {
     .footer-top { grid-template-columns: 1fr; }
 }
+
+/* Home hero, desktop: real project captures fill the right half (browser windows + phone). */
+.hero-showcase { display: none; }
+@media (min-width: 993px) {
+    .home-page #hero .container {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        align-items: center;
+        gap: clamp(32px, 4vw, 64px);
+    }
+    .home-page #hero h1 { font-size: clamp(2.6rem, 4.1vw, 4rem); }
+    .hero-showcase {
+        display: block;
+        position: relative;
+        aspect-ratio: 1.12;
+        text-decoration: none;
+    }
+    .showcase-window, .showcase-phone {
+        position: absolute;
+        display: block;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 24px 56px #12304433;
+    }
+    .showcase-window {
+        padding-top: 22px;
+        border: 1px solid #d5e1e7;
+        border-radius: 12px;
+    }
+    /* Browser bar with three dots. */
+    .showcase-window::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 22px;
+        background:
+            radial-gradient(circle, #f2665b 3.5px, transparent 4px) 12px 50% / 12px 12px no-repeat,
+            radial-gradient(circle, #f5bd4f 3.5px, transparent 4px) 26px 50% / 12px 12px no-repeat,
+            radial-gradient(circle, #5fc454 3.5px, transparent 4px) 40px 50% / 12px 12px no-repeat,
+            #eef2f4;
+    }
+    .showcase-window img, .showcase-phone img { display: block; width: 100%; height: auto; }
+    .showcase-back { top: 0; right: 0; width: 74%; opacity: .96; }
+    .showcase-front { top: 27%; left: 0; width: 80%; }
+    .showcase-phone {
+        right: 3%;
+        bottom: 0;
+        width: 23%;
+        border: 6px solid #13232d;
+        border-radius: 22px;
+    }
+    .hero-showcase:focus-visible { outline-offset: 8px; }
+}
+@media (min-width: 993px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .showcase-window, .showcase-phone { transition: translate .35s ease-out; }
+    .hero-showcase:hover .showcase-back { translate: 0 -6px; }
+    .hero-showcase:hover .showcase-phone { translate: 0 -10px; }
+}

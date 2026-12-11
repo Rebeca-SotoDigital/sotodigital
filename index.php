@@ -19,6 +19,18 @@ include 'includes/header.php';
                 <a href="#diagnostico" class="btn"><?= SOTO_PROPOSAL_CTA ?></a>
             </div>
         </div>
+        <?php /* Real captures of three projects; desktop only, lazy so the headline stays the first paint. */ ?>
+        <a class="hero-showcase" href="#proyectos" aria-label="Ver proyectos: webs de TecniRefinish, Soto Wash y Why Not">
+            <span class="showcase-window showcase-back">
+                <img src="/img/optimized/projects/soto-wash/portada-desktop.webp" width="1280" height="808" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="showcase-window showcase-front">
+                <img src="/img/optimized/projects/tecnirefinish/portada-desktop.webp" width="1280" height="808" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="showcase-phone">
+                <img src="/img/optimized/projects/why-not/portada-movil.webp" width="390" height="844" alt="" loading="lazy" decoding="async">
+            </span>
+        </a>
     </div>
 </section>
 </div>
