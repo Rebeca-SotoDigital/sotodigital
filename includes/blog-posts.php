@@ -65,4 +65,5 @@ return [
         ],
     ],
     require __DIR__.'/blog-post-chatgpt.php',
+    require __DIR__.'/blog-post-contenidos.php',
 ];
