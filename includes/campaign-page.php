@@ -35,7 +35,7 @@ include __DIR__ . '/header.php';
  </div>
  <div id="propuesta"><?php include __DIR__ . '/campaign-form.php'; ?></div>
 </div></section>
-<div class="campaign-strip"><div class="container">Tu objetivo marca el plan. <span>Tu negocio · Tus clientes · Los canales adecuados</span></div></div>
+<?php if ($slug === 'pantalla-led'): ?><div class="campaign-strip"><div class="container">Tu objetivo marca el plan. <span>Tu negocio · Tus clientes · Los canales adecuados</span></div></div><?php endif; ?>
 <?php if ($serviceDetails): ?>
 <section id="servicio"><div class="container"><div class="section-heading"><div><span class="section-subtitle">QUÉ VAMOS A TRABAJAR</span><h2><?= $escape($serviceDetails['heading']) ?></h2></div><p><?= $escape($serviceDetails['intro']) ?></p></div><div class="campaign-case-grid"><?php foreach ($serviceDetails['items'] as $item): ?><article class="campaign-case"><h3><?= $escape($item['title']) ?></h3><p><?= $escape($item['text']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
@@ -75,9 +75,7 @@ include __DIR__ . '/header.php';
 <?php $cases = array_filter($content['cases'], static function ($case) use ($slug) { return in_array($slug, $case['services'], true); }); if ($cases): ?>
 <section><div class="container"><span class="section-subtitle">SITUACIONES EN LAS QUE PUEDES RECONOCERTE</span><h2>Del reto a lo que<br>hicimos realidad.</h2><div class="campaign-case-grid"><?php foreach ($cases as $case): ?><article class="campaign-case"><span><?= $escape($case['sector']) ?></span><h3><?= $escape($case['situation']) ?></h3><p><?= $escape($case['work']) ?></p><strong>Qué entregamos</strong><p><?= $escape($case['result']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
-<?php if ($slug === 'estrategia-digital'): ?>
-<section class="bg-soft"><div class="container"><span class="section-subtitle">UN PLAN, DISTINTAS SOLUCIONES</span><h2>Empezamos por lo que necesitas.</h2><nav class="campaign-service-links" aria-label="Servicios para tu estrategia"><?php foreach ($services as $key => $item): if ($key === $slug) continue; ?><a href="/campanas/<?= $escape($key) ?>.php"><?= $escape($item[0]) ?> <span aria-hidden="true">→</span></a><?php endforeach; ?></nav></div></section>
-<?php endif; ?>
+<?php /* The "Empezamos por lo que necesitas" links were removed: on a paid landing every exit is a lost form. */ ?>
 <?php $testimonials = array_filter($content['testimonials'] ?? [], static function ($item) use ($slug) { return ($item['approved'] ?? false) === true && in_array($slug, $item['services'] ?? [], true); }); if ($testimonials): ?>
 <section><div class="container"><span class="section-subtitle">EN PALABRAS DE NUESTROS CLIENTES</span><h2>Su experiencia,<br>contada por ellos.</h2><div class="campaign-case-grid"><?php foreach ($testimonials as $item): ?><figure class="campaign-case"><blockquote><p>«<?= $escape($item['quote']) ?>»</p></blockquote><figcaption><?= $escape($item['author']) ?> · <?= $escape($item['company']) ?></figcaption></figure><?php endforeach; ?></div></div></section>
 <?php endif; ?>

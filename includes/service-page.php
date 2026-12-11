@@ -59,13 +59,16 @@ $pageStructuredData = [
 include __DIR__ . '/header.php';
 ?>
 <main id="contenido" class="service-page service-<?= $escape($service['slug']) ?>">
+    <?php $serviceIsLed = $service['slug'] === 'pantalla-led-raos'; ?>
     <section class="service-intro">
-        <div class="container">
+        <div class="container<?= $serviceIsLed ? '' : ' service-intro-split' ?>">
+            <?php if (!$serviceIsLed): ?><div class="service-intro-copy"><?php endif; ?>
             <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="<?= $escape($returnUrl) ?>"><?= $escape($returnLabel) ?></a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
             <span class="section-subtitle"><?= $escape($service['label']) ?></span>
             <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1>
             <p class="service-lead"><?= $escape($service['intro']) ?></p>
             <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
+            <?php if (!$serviceIsLed): ?></div><?php $heroTeamHref = '/#equipo'; include __DIR__ . '/hero-team.php'; endif; ?>
         </div>
     </section>
     <section>
@@ -168,17 +171,28 @@ include __DIR__ . '/header.php';
     </section>
     <?php endif; ?>
     <section id="solicitud" class="campaign-contact">
-        <div class="container campaign-split"><div><span class="section-subtitle">EL SIGUIENTE PASO</span><?php if ($slug === 'pantalla-led'): ?><h2>Quiero información cuando esté disponible.</h2><p>Cuéntanos tu negocio y qué te gustaría anunciar. Guardaremos tu consulta como interés en la pantalla LED para informarte cuando podamos confirmar disponibilidad y condiciones. No implica reserva ni pago.</p><?php else: ?><h2>Cuéntanos qué necesitas.</h2><p>Pide una propuesta gratuita. Revisaremos los datos que nos aportes y, según tus necesidades, te llamaremos si has dejado móvil o te enviaremos una propuesta por email.</p><?php endif; ?></div>
+        <div class="container campaign-split"><div><span class="section-subtitle">EL SIGUIENTE PASO</span><?php if ($slug === 'pantalla-led'): ?><h2>Quiero información cuando esté disponible.</h2><p>Cuéntanos tu negocio y qué te gustaría anunciar. Guardaremos tu consulta como interés en la pantalla LED para informarte cuando podamos confirmar disponibilidad y condiciones. No implica reserva ni pago.</p><?php else: ?><h2>Cuéntanos qué necesitas.</h2><p>Pide una propuesta gratuita. Revisaremos los datos que nos aportes y, según tus necesidades, te llamaremos si has dejado móvil o te enviaremos una propuesta por email.</p><?php endif; ?>
+        <?php if (!$serviceIsLed): ?>
+        <figure class="contact-process-video">
+            <h3>¿Qué pasa cuando contactas con nosotros?</h3>
+            <video controls muted playsinline preload="none" width="720" height="1280" data-viewport-video poster="/img/videos/que-pasa-cuando-contactas-portada.jpg" aria-label="Rebeca explica qué pasa después de contactar con Soto Digital">
+                <source src="/img/videos/que-pasa-cuando-contactas.mp4" type="video/mp4">
+                Tu navegador no permite reproducir el vídeo. <a href="/img/videos/que-pasa-cuando-contactas.mp4">Ver qué pasa después de contactar</a>.
+            </video>
+            <figcaption>Rebeca te explica el siguiente paso. Activa el sonido desde los controles para escucharla.</figcaption>
+        </figure>
+        <?php endif; ?></div>
         <?php include __DIR__.'/campaign-form.php'; ?>
         </div>
     </section>
     <section class="service-related">
-        <div class="container"><a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
+        <div class="container"><?php if ($serviceIsLed): ?><a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a><?php endif; ?><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
             <?php foreach ($serviceLinks as $slug => $label): ?>
                 <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true"><?= $service['slug'] === 'pantalla-led-raos' ? '↗' : '→' ?></span></a><?php endif; ?>
             <?php endforeach; ?>
         </nav></div>
     </section>
+    <?php if ($serviceIsLed): ?>
     <section class="campaign-contact service-close">
         <div class="container">
             <h2><?= $escape($service['closing_title'] ?? 'Hablemos de tu proyecto') ?></h2>
@@ -186,5 +200,6 @@ include __DIR__ . '/header.php';
             <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
         </div>
     </section>
+    <?php endif; ?>
 </main>
 <?php include __DIR__ . '/footer.php'; ?>

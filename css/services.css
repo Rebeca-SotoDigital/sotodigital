@@ -17,3 +17,26 @@
 .service-page:not(.service-pantalla-led-raos) > section.service-close:nth-of-type(n) { background: #087ba5; color: #fff; } /* :nth-of-type(n) lifts it above the odd/even rule */
 .service-page:not(.service-pantalla-led-raos) > .service-close h2,
 .service-page:not(.service-pantalla-led-raos) > .service-close p { color: #fff; }
+
+/* Service hero: copy on the left, founders on the right (as on the home). */
+@media (min-width: 993px) {
+    .service-intro-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        align-items: center;
+        gap: clamp(32px, 4vw, 64px);
+    }
+}
+/* Form section: the "what happens next" video fills the space under the copy, as on the home. */
+@media (min-width: 1100px) {
+    .service-page .campaign-contact .contact-process-video {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 32px;
+        align-items: start;
+    }
+    .service-page .campaign-contact .contact-process-video video { grid-column: 1; grid-row: 1 / 3; max-height: 420px; }
+    .service-page .campaign-contact .contact-process-video h3 { grid-column: 2; grid-row: 1; margin: -4px 0 12px; }
+    .service-page .campaign-contact .contact-process-video figcaption { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; font-size: .9375rem; }
+}

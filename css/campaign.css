@@ -97,3 +97,7 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 }
+/* Desktop: the form sits right beside the hero copy, so the "jump to form" button is redundant there. */
+@media (min-width: 801px) {
+    .campaign-body:not(.campaign-pantalla-led) .campaign-hero .campaign-split > div:first-child > .btn { display: none; }
+}
