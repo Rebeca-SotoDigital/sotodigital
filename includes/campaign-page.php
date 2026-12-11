@@ -29,15 +29,14 @@ include __DIR__ . '/header.php';
 ?>
 <main id="contenido">
 <section class="campaign-hero"><div class="container campaign-split">
- <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $campaignHeading ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><?php if ($slug === 'pantalla-led'): ?> <a class="text-link" href="#packs">Ver packs previstos</a><?php endif; ?><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
+ <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $campaignHeading ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
  <ul class="campaign-benefits"><?php foreach ($service[3] as $benefit): ?><li><?= $escape($benefit) ?></li><?php endforeach; ?></ul>
  <p class="campaign-response">Sin compromiso de contratación.</p>
  </div>
  <div id="propuesta"><?php include __DIR__ . '/campaign-form.php'; ?></div>
 </div></section>
-<?php if ($slug === 'pantalla-led'): ?><div class="campaign-strip"><div class="container">Tu objetivo marca el plan. <span>Tu negocio · Tus clientes · Los canales adecuados</span></div></div><?php endif; ?>
 <?php if ($serviceDetails): ?>
-<section id="<?= $slug === 'pantalla-led' ? 'packs' : 'servicio' ?>"><div class="container"><div class="section-heading"><div><span class="section-subtitle">QUÉ VAMOS A TRABAJAR</span><h2><?= $escape($serviceDetails['heading']) ?></h2></div><p><?= $escape($serviceDetails['intro']) ?></p></div><div class="campaign-case-grid"><?php foreach ($serviceDetails['items'] as $item): ?><article class="campaign-case"><h3><?= $escape($item['title']) ?></h3><p><?= $escape($item['text']) ?></p></article><?php endforeach; ?></div></div></section>
+<section id="servicio"><div class="container"><div class="section-heading"><div><span class="section-subtitle">QUÉ VAMOS A TRABAJAR</span><h2><?= $escape($serviceDetails['heading']) ?></h2></div><p><?= $escape($serviceDetails['intro']) ?></p></div><div class="campaign-case-grid"><?php foreach ($serviceDetails['items'] as $item): ?><article class="campaign-case"><h3><?= $escape($item['title']) ?></h3><p><?= $escape($item['text']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
 <?php $video = $content['videos'][$slug] ?? ''; if ($video && preg_match('~\Aimg/videos/[a-zA-Z0-9_-]+\.mp4\z~', $video) && is_file(__DIR__ . '/../' . $video)):
  $videoPoster = substr($video, 0, -4).'-portada.jpg';
@@ -64,14 +63,12 @@ include __DIR__ . '/header.php';
 <article><span>03 / PROPUESTA</span><h3>Sabrás qué vamos a hacer.</h3><p>Te explicamos las acciones propuestas, la inversión y cómo revisaremos el avance. Acordamos contigo qué necesitamos para empezar, sin prometer ventas ni posiciones garantizadas.</p></article>
 <?php endif; ?>
 </div></div></section>
-<?php if ($slug !== 'pantalla-led'): ?>
 <section class="campaign-multichannel"><div class="container campaign-split"><div><span class="section-subtitle">UNA ESTRATEGIA MULTICANAL</span><h2>Los canales adecuados<br>para tu objetivo.</h2></div><div><p>Una web facilita el contacto; los anuncios, el SEO y los contenidos ayudan a llegar a tu público. Te proponemos combinar canales cuando aporte valor a tu objetivo y presupuesto, sin obligarte a contratar varios servicios.</p><div class="campaign-channels"><span>Google Ads</span><span>Web + SEO</span><span>Redes + Meta Ads</span><span>Contenido + Email</span></div><ol>
 <li><strong>Te encuentran.</strong> Elegimos los canales según tu oferta: búsquedas, redes, contenidos o una prueba publicitaria cuando encaje.</li>
 <li><strong>Entienden tu propuesta.</strong> El anuncio, el contenido y la web explican qué haces y por qué puede interesar.</li>
 <li><strong>Dan el siguiente paso.</strong> Facilitamos una solicitud o una conversación, con un destino y una atención definidos.</li>
 <li><strong>Atendemos la oportunidad.</strong> Acordamos cómo registrar y dar seguimiento a las consultas. El email puede apoyar ese proceso sin convertirlo en una suscripción publicitaria.</li>
 </ol></div></div></section>
-<?php endif; ?>
 <?php $cases = array_filter($content['cases'], static function ($case) use ($slug) { return in_array($slug, $case['services'], true); }); if ($cases): ?>
 <section><div class="container"><span class="section-subtitle">SITUACIONES EN LAS QUE PUEDES RECONOCERTE</span><h2>Del reto a lo que<br>hicimos realidad.</h2><div class="campaign-case-grid"><?php foreach ($cases as $case): ?><article class="campaign-case"><span><?= $escape($case['sector']) ?></span><h3><?= $escape($case['situation']) ?></h3><p><?= $escape($case['work']) ?></p><strong>Qué entregamos</strong><p><?= $escape($case['result']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
@@ -88,7 +85,7 @@ include __DIR__ . '/header.php';
 <details><summary>¿Podéis garantizar resultados?<span aria-hidden="true">+</span></summary><p>No garantizamos ventas ni posiciones. Planteamos escenarios con supuestos claros y revisamos los resultados para ajustar el trabajo.</p></details>
 <?php endif; ?>
 </div></div></section>
-<section class="campaign-contact"><div class="container"><span class="section-subtitle">EL SIGUIENTE PASO EMPIEZA AQUÍ</span><h2><?php if ($slug === 'pantalla-led'): ?>Tu negocio, con un plan.<?php else: ?>Tu negocio, <span>con un plan.</span><?php endif; ?></h2><p>Cuéntanos qué necesitas y revisamos contigo por dónde empezar.</p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a></div></section>
+<section class="campaign-contact"><div class="container"><span class="section-subtitle">EL SIGUIENTE PASO EMPIEZA AQUÍ</span><h2>Tu negocio, <span>con un plan.</span></h2><p>Cuéntanos qué necesitas y revisamos contigo por dónde empezar.</p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a></div></section>
 <?php $approvedClients=array_filter($content['featured_clients'], static function($client){return ($client['approved']??false)===true;}); if ($slug === 'estrategia-digital' && $approvedClients): ?><section><div class="container"><span class="section-subtitle">CLIENTES CON LOS QUE AVANZAMOS</span><h2>Clientes con proyectos que puedes conocer.</h2><div class="campaign-channels"><?php foreach ($approvedClients as $client): ?><article class="campaign-client"><h3><?php if (!empty($client['project']) && preg_match('/^proyecto-[a-z-]+\.php$/',$client['project'])): ?><a href="<?= $escape($client['project']) ?>"><?= $escape($client['name']) ?></a><?php else: ?><?= $escape($client['name']) ?><?php endif; ?></h3><p><?= $escape($client['evidence']) ?></p></article><?php endforeach; ?></div></div></section><?php endif; ?>
 </main>
 <a class="campaign-sticky" data-form-sticky href="#propuesta" hidden><?= SOTO_PROPOSAL_CTA ?></a>

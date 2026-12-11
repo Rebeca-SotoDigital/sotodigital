@@ -74,24 +74,24 @@
 .campaign-multichannel ol { margin: 22px 0 0; padding-left: 1.5em; }
 .campaign-multichannel ol li { padding-left: .25em; }
 .campaign-multichannel ol li + li { margin-top: 10px; }
-/* Mobile header: the logo keeps the size it has on the rest of the site (LED landing excluded on purpose). */
+/* Mobile header: the logo keeps the size it has on the rest of the site. */
 @media (max-width: 800px) {
-    .campaign-body:not(.campaign-pantalla-led) .logo img { width: clamp(132px, 38vw, 170px); max-width: none; height: auto; }
-    .campaign-body:not(.campaign-pantalla-led) .btn-nav { font-size: .8125rem; white-space: nowrap; }
+    .campaign-body .logo img { width: clamp(132px, 38vw, 170px); max-width: none; height: auto; }
+    .campaign-body .btn-nav { font-size: .8125rem; white-space: nowrap; }
 }
 
-/* Campaign landings speak the home's visual language (the LED landing stays as it is on purpose). */
-.campaign-body:not(.campaign-pantalla-led) main .btn:not(.campaign-form .btn) { background: #ffe44d; color: #172832 !important; } /* .btn forces white text with !important */
-.campaign-body:not(.campaign-pantalla-led) main .btn:not(.campaign-form .btn):hover { background: #ffda20; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-hero .eyebrow {
+/* Campaign landings speak the home's visual language. */
+.campaign-body main .btn:not(.campaign-form .btn) { background: #ffe44d; color: #172832 !important; } /* .btn forces white text with !important */
+.campaign-body main .btn:not(.campaign-form .btn):hover { background: #ffda20; }
+.campaign-body .campaign-hero .eyebrow {
     color: #00658b;
     font-size: .7rem;
     font-weight: 800;
     letter-spacing: 1.8px;
     text-transform: uppercase;
 }
-.campaign-body:not(.campaign-pantalla-led) .campaign-hero h1 { color: #000; letter-spacing: -.035em; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-hero h1 > span {
+.campaign-body .campaign-hero h1 { color: #000; letter-spacing: -.035em; }
+.campaign-body .campaign-hero h1 > span {
     color: #007baa;
     background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
     -webkit-box-decoration-break: clone;
@@ -99,39 +99,39 @@
 }
 /* Desktop: the form sits right beside the hero copy, so the "jump to form" button is redundant there. */
 @media (min-width: 801px) {
-    .campaign-body:not(.campaign-pantalla-led) .campaign-hero .campaign-split > div:first-child > .btn { display: none; }
+    .campaign-body .campaign-hero .campaign-split > div:first-child > .btn { display: none; }
 }
-/* Section intros under the heading; three "Qué trabajamos" cards in one row (LED landing excluded). */
+/* Section intros under the heading; three "Qué trabajamos" cards in one row. */
 @media (min-width: 701px) {
-    .campaign-body:not(.campaign-pantalla-led) .section-heading { display: block; }
-    .campaign-body:not(.campaign-pantalla-led) .section-heading > p { max-width: 62ch; margin-top: 16px; font-size: .95rem; }
+    .campaign-body .section-heading { display: block; }
+    .campaign-body .section-heading > p { max-width: 62ch; margin-top: 16px; font-size: .95rem; }
 }
 @media (min-width: 993px) {
-    .campaign-body:not(.campaign-pantalla-led) #servicio .campaign-case-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .campaign-body #servicio .campaign-case-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Campaign landings in the home palette (the LED landing keeps its own): warm hero gradient, dark process band, blue closing block with yellow highlight. */
-.campaign-body:not(.campaign-pantalla-led) .campaign-hero {
+/* Campaign landings in the home palette: warm hero gradient, dark process band, blue closing block with yellow highlight. */
+.campaign-body .campaign-hero {
     background:
         radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
         radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
         #fafbf9;
 }
-.campaign-body:not(.campaign-pantalla-led) .campaign-process article { border-top-color: #087ba5; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-process article > span { color: #00658b; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-contact { color: #fff; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-contact .section-subtitle { color: #c8f0ff; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-contact h2 { color: #fff; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-contact h2 > span { color: #ffe44d; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-contact p { color: #fff; }
+.campaign-body .campaign-process article { border-top-color: #087ba5; }
+.campaign-body .campaign-process article > span { color: #00658b; }
+.campaign-body .campaign-contact { color: #fff; }
+.campaign-body .campaign-contact .section-subtitle { color: #c8f0ff; }
+.campaign-body .campaign-contact h2 { color: #fff; }
+.campaign-body .campaign-contact h2 > span { color: #ffe44d; }
+.campaign-body .campaign-contact p { color: #fff; }
 /* Sections alternate white and grey, so no two neighbours share a background. Before the dark band the order varies by landing,
    so it follows position; after it, every landing has the same pieces (projects when present, team, questions). */
-.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(even) { background: #fff; }
-.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(odd):not(.campaign-hero) { background: #f6f8fa; }
-.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel:nth-of-type(n):not(.campaign-hero) { background: #17242e; }
-.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel + section:not(.team-section):nth-of-type(n) { background: #f6f8fa; }
-.campaign-body:not(.campaign-pantalla-led) main > section.team-section:nth-of-type(n):not(.campaign-hero) { background: #fff; }
-.campaign-body:not(.campaign-pantalla-led) main > section.faq-section:nth-of-type(n):not(.campaign-hero) { background: #f6f8fa; }
-.campaign-body:not(.campaign-pantalla-led) main > section.campaign-contact:nth-of-type(n):not(.campaign-hero) { background: #087ba5; }
-.campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(odd) .campaign-case,
-.campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel + section .campaign-case { background: #fff; }
+.campaign-body main > section:nth-of-type(even) { background: #fff; }
+.campaign-body main > section:nth-of-type(odd):not(.campaign-hero) { background: #f6f8fa; }
+.campaign-body main > section.campaign-multichannel:nth-of-type(n):not(.campaign-hero) { background: #17242e; }
+.campaign-body main > section.campaign-multichannel + section:not(.team-section):nth-of-type(n) { background: #f6f8fa; }
+.campaign-body main > section.team-section:nth-of-type(n):not(.campaign-hero) { background: #fff; }
+.campaign-body main > section.faq-section:nth-of-type(n):not(.campaign-hero) { background: #f6f8fa; }
+.campaign-body main > section.campaign-contact:nth-of-type(n):not(.campaign-hero) { background: #087ba5; }
+.campaign-body main > section:nth-of-type(odd) .campaign-case,
+.campaign-body main > section.campaign-multichannel + section .campaign-case { background: #fff; }

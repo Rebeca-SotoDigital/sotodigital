@@ -171,7 +171,7 @@ include __DIR__ . '/header.php';
     <?php endif; ?>
     <section class="bg-soft">
         <div class="container">
-            <div class="section-heading"><div><span class="section-subtitle">UN PLAN CONTIGO</span><h2>Cómo trabajamos</h2></div><p>El alcance, los materiales y las condiciones se concretan en una propuesta ajustada a tu proyecto.</p></div>
+            <div class="section-heading"><div><span class="section-subtitle">UN PLAN CONTIGO</span><h2>Cómo trabajamos</h2></div><p><?= $escape($service['steps_intro'] ?? 'El alcance, los materiales y las condiciones se concretan en una propuesta ajustada a tu proyecto.') ?></p></div>
             <div class="process-grid">
                 <?php foreach ($service['steps'] as $number => $step): ?>
                     <article><span><?= sprintf('%02d', $number + 1) ?></span><h3><?= $escape($step[0]) ?></h3><?php if (isset($step[1])): ?><p><?= $escape($step[1]) ?></p><?php endif; ?></article>

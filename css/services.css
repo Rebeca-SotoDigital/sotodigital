@@ -4,8 +4,7 @@
 .service-page .service-return{display:inline-flex;align-items:center;gap:8px;width:fit-content;max-width:100%;min-height:44px;padding:6px 0;margin-bottom:18px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#254b60;font-size:.82rem;font-weight:600;line-height:1.4;text-decoration:none}.service-page .service-return:hover{color:#005c80;text-decoration:underline;text-underline-offset:4px}.service-page .service-return:focus-visible{outline:2px solid #007baa;outline-offset:4px;border-radius:3px}
 .service-page .process-grid article>span{color:#1858b9;font-size:.8125rem}
 
-/* Same background rhythm as the home: hero gradient, then white and grey alternating, strong blue to close.
-   The LED page keeps its own look (it lives on a separate branch). */
+/* Same background rhythm as the home: hero gradient, then white and grey alternating, strong blue to close. */
 .service-page:not(.project-page) > .service-intro {
     background:
         radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
@@ -41,7 +40,7 @@
     .service-page .campaign-contact .contact-process-video figcaption { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; font-size: .9375rem; }
 }
 
-/* ---- Layout pass on service pages (LED page excluded: separate branch) ---- */
+/* ---- Layout pass on service pages ---- */
 /* Section intros sit under the heading instead of floating higher on the right. */
 @media (min-width: 701px) {
     .service-page:not(.project-page) .section-heading { display: block; }

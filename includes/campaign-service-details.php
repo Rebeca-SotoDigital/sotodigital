@@ -32,20 +32,6 @@ $definitions = [
  'sem'=>[
   [['Intención de búsqueda','Seleccionamos servicios, palabras clave, zonas y exclusiones para orientar la inversión.'],['Anuncios y destino','Conectamos los mensajes del anuncio con una página y una acción de contacto claras.'],['Presupuesto y control','Acordamos inversión, conversiones y revisión del coste de las consultas cuando haya datos.']],
   [['¿En qué se diferencia del SEO?','SEM utiliza publicidad de pago en buscadores; SEO trabaja el posicionamiento orgánico de forma progresiva. Pueden complementarse según el objetivo.'],['¿Los honorarios incluyen el gasto publicitario?','Son conceptos separados. La propuesta diferencia el trabajo de gestión y el presupuesto destinado a la plataforma publicitaria.']]],
- 'pantalla-led'=>[
-  [
-   ['Semana de lanzamiento','Una opción inicial para negocios de la zona. La promoción y sus condiciones se anunciarán cuando se confirme la apertura.'],
-   ['Campaña de una semana','Para dar visibilidad a una oferta puntual, una inauguración o un evento con fecha.'],
-   ['Campaña mensual','Para mantener visible tu negocio o una promoción durante un mes.'],
-   ['Campaña trimestral','Para mantener presencia en Raos durante tres meses, por ejemplo durante una temporada comercial.'],
-   ['Campaña mensual destacada','Una modalidad prevista con un anuncio más largo y mayor frecuencia de emisión.'],
-   ['Campaña a medida','Para eventos, campañas de mayor duración o necesidades de calendario específicas.'],
-  ],
-  [
-   ['¿Cuándo podré anunciarme?','El proyecto está en preparación. Puedes dejar tu interés y te informaremos cuando podamos concretar disponibilidad y condiciones.'],
-   ['¿Cuánto dura cada anuncio y cuántas veces se verá?','Publicaremos la duración de las piezas, los horarios y la frecuencia de emisión cuando se defina la programación.'],
-   ['¿Podéis preparar el anuncio?','Sí. Podemos valorar el diseño de una pieza nueva o la adaptación de tus materiales. Este trabajo se presupuesta por separado.'],
-  ]],
 ];
 $services=(static function(){return require __DIR__.'/campaign-services.php';})();$details=[];
 foreach($definitions as $slug=>[$scope,$questions]){
@@ -57,16 +43,5 @@ foreach($definitions as $slug=>[$scope,$questions]){
  $headings=['estrategia-digital'=>'Qué trabajamos en tu estrategia','chatgpt-ads'=>'Qué trabajamos en ChatGPT Ads','meta-ads'=>'Qué trabajamos en publicidad en Instagram y Meta','seo'=>'Qué trabajamos en posicionamiento SEO','sem'=>'Qué trabajamos en tus campañas SEM'];
  $details[$slug]=['heading'=>$headings[$slug]??'Qué trabajamos en '.mb_strtolower($services[$slug][0]),'intro'=>'Acordamos contigo las acciones y los entregables antes de empezar.','items'=>$items,'faqs'=>$faqs];
 }
-$details['pantalla-led']['heading'] = 'Packs de publicidad previstos para Raos';
-$details['pantalla-led']['intro'] = 'Dinos qué modalidad te interesa. Confirmaremos tarifas, calendario y condiciones de emisión cuando la pantalla esté disponible.';
-$details['pantalla-led']['formats'] = [
- 'heading' => 'Anuncios para negocios y mensajes para ocasiones especiales',
- 'intro' => 'Indícanos si tienes una pieza preparada, si necesitas ayuda con el diseño o si quieres consultar por un mensaje puntual.',
- 'items' => [
-  ['title' => 'Emisión de tu anuncio', 'text' => 'Si ya tienes una imagen o un vídeo, revisaremos cómo adaptarlo al formato horizontal de la pantalla. Facilitaremos las especificaciones de entrega antes de preparar la pieza.'],
-  ['title' => 'Diseño y adaptación', 'text' => 'Podemos preparar un anuncio a partir de tu logo, fotos y mensaje, con texto breve y legible desde la vía. El diseño se presupuesta aparte.'],
-  ['title' => 'Mensajes para ocasiones especiales', 'text' => 'Recogemos interés para felicitaciones, bienvenidas y sorpresas. Cuéntanos qué quieres mostrar y cuándo te gustaría hacerlo.'],
- ],
-];
 return $details;
 })();
