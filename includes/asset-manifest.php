@@ -3,7 +3,7 @@
 return [
     "fonts/montserrat-latin.woff2" => "fonts/montserrat-latin.6438d7b8ea9c.woff2",
     "css/site.css" => "css/site.df4a0aec77f9.css",
-    "css/site-services.css" => "css/site-services.0582d1d4555b.css",
+    "css/site-services.css" => "css/site-services.5600f9c4b844.css",
     "css/campaign.css" => "css/campaign.c0a676aa4eeb.css",
     "js/main.js" => "js/main.378058b65d4e.js",
     "js/cookies.js" => "js/cookies.be26cb687e45.js",
