@@ -69,3 +69,13 @@
 }
 
 .campaign-body .campaign-service-video video { width: auto; max-width: 100%; max-height: 600px; height: auto; justify-self: center; }
+
+/* Numbered channel list stays inside its column instead of hanging past the margin. */
+.campaign-multichannel ol { margin: 22px 0 0; padding-left: 1.5em; }
+.campaign-multichannel ol li { padding-left: .25em; }
+.campaign-multichannel ol li + li { margin-top: 10px; }
+/* Mobile header: the logo keeps the size it has on the rest of the site (LED landing excluded on purpose). */
+@media (max-width: 800px) {
+    .campaign-body:not(.campaign-pantalla-led) .logo img { width: clamp(132px, 38vw, 170px); max-width: none; height: auto; }
+    .campaign-body:not(.campaign-pantalla-led) .btn-nav { font-size: .8125rem; white-space: nowrap; }
+}

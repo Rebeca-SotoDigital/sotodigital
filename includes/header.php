@@ -48,7 +48,7 @@ $stylesheet = $siteAssets[!empty($serviceStyles) ? 'css/site-services.css' : 'cs
     <?php include __DIR__ . '/tracking-config.php'; ?>
     <?php if (!empty($includeLocalBusiness)) { include __DIR__ . '/local-business.php'; } ?>
 </head>
-<body<?= !empty($campaignLanding) ? ' class="campaign-body"' : '' ?>>
+<body<?= !empty($campaignLanding) ? ' class="campaign-body campaign-' . htmlspecialchars($slug ?? 'estrategia-digital', ENT_QUOTES) . '"' : '' ?>>
 
 <a href="#contenido" class="skip-link">Saltar al contenido</a>
 <header>

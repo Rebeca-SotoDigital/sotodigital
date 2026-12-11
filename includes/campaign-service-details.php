@@ -42,7 +42,9 @@ foreach($definitions as $slug=>[$scope,$questions]){
  $faqs=[['question'=>'¿La propuesta es gratuita?','answer'=>'Sí. Revisamos los datos que nos aportas para preparar una propuesta. No obliga a contratar ni implica entregar un informe independiente.']];
  foreach($questions as [$question,$answer])$faqs[]=['question'=>$question,'answer'=>$answer];
  $faqs[]=['question'=>'¿Cuánto cuesta el servicio?','answer'=>'Preparamos un presupuesto según objetivos, entregables y alcance. El rango del cuestionario es orientativo, no una tarifa ni un presupuesto cerrado.'];
- $details[$slug]=['heading'=>$slug==='estrategia-digital'?'Qué trabajamos en tu estrategia':'Qué trabajamos en '.mb_strtolower($services[$slug][0]),'intro'=>'Acordamos contigo las acciones y los entregables antes de empezar.','items'=>$items,'faqs'=>$faqs];
+ // Lowercasing breaks brand names and acronyms, so those services get their heading spelled out.
+ $headings=['estrategia-digital'=>'Qué trabajamos en tu estrategia','chatgpt-ads'=>'Qué trabajamos en ChatGPT Ads','meta-ads'=>'Qué trabajamos en publicidad en Instagram y Meta','seo'=>'Qué trabajamos en posicionamiento SEO','sem'=>'Qué trabajamos en tus campañas SEM'];
+ $details[$slug]=['heading'=>$headings[$slug]??'Qué trabajamos en '.mb_strtolower($services[$slug][0]),'intro'=>'Acordamos contigo las acciones y los entregables antes de empezar.','items'=>$items,'faqs'=>$faqs];
 }
 return $details;
 })();

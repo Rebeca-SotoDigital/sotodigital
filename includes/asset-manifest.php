@@ -4,7 +4,7 @@ return [
     "fonts/montserrat-latin.woff2" => "fonts/montserrat-latin.6438d7b8ea9c.woff2",
     "css/site.css" => "css/site.697c7f43308e.css",
     "css/site-services.css" => "css/site-services.14c5de3af624.css",
-    "css/campaign.css" => "css/campaign.6b537a490b02.css",
+    "css/campaign.css" => "css/campaign.1ed5e86975fd.css",
     "js/main.js" => "js/main.378058b65d4e.js",
     "js/cookies.js" => "js/cookies.be26cb687e45.js",
     "js/campaign.js" => "js/campaign.d3ac83f7005e.js",
