@@ -15,6 +15,13 @@ $content = require __DIR__ . '/campaign-content.php';
 $serviceDetails = $content['service_details'][$slug] ?? null;
 $campaignSelf = '/campanas/' . ($slug === 'estrategia-digital' ? 'index.php' : $slug . '.php');
 $campaignLanding = true;
+// Highlighted phrase in the h1, as on the home page. Only applied when the phrase is in the heading (A/B variants included).
+$headingHighlights = ['estrategia-digital'=>'más consultas.','branding'=>'a la altura de tu negocio.','chatgpt-ads'=>'con un plan para tu negocio.','diseno-web'=>'nuevas consultas.','email-marketing'=>'la conversación','google-ads'=>'más consultas.','marketing-contenidos'=>'contenido que conecte.','meta-ads'=>'delante de tu público.','redes-sociales'=>'por qué elegirte.','sem'=>'una oportunidad','seo'=>'lo que tu negocio ofrece.'];
+$campaignHeading = $escape($service[1]);
+$highlight = $headingHighlights[$slug] ?? null;
+if ($highlight !== null && ($at = mb_strpos($service[1], $highlight)) !== false) {
+    $campaignHeading = $escape(mb_substr($service[1], 0, $at)) . '<span>' . $escape($highlight) . '</span>' . $escape(mb_substr($service[1], $at + mb_strlen($highlight)));
+}
 $pageTitle = $service[0] . ' | Propuesta gratuita | Soto Digital';
 $pageDescription = $service[2];
 $canonicalPath = $campaignSelf;
@@ -22,7 +29,7 @@ include __DIR__ . '/header.php';
 ?>
 <main id="contenido">
 <section class="campaign-hero"><div class="container campaign-split">
- <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $escape($service[1]) ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
+ <div><span class="eyebrow"><?= $escape($service[0]) ?> · SOTO DIGITAL</span><h1><?= $campaignHeading ?></h1><p class="campaign-lead"><?= $escape($service[2]) ?></p><a class="btn" href="#propuesta"><?= SOTO_PROPOSAL_CTA ?></a><p class="campaign-micro">Desde Cantabria. Contigo, estés donde estés.</p>
  <ul class="campaign-benefits"><?php foreach ($service[3] as $benefit): ?><li><?= $escape($benefit) ?></li><?php endforeach; ?></ul>
  <p class="campaign-response">Sin compromiso de contratación.</p>
  </div>
@@ -69,7 +76,7 @@ include __DIR__ . '/header.php';
 <section><div class="container"><span class="section-subtitle">SITUACIONES EN LAS QUE PUEDES RECONOCERTE</span><h2>Del reto a lo que<br>hicimos realidad.</h2><div class="campaign-case-grid"><?php foreach ($cases as $case): ?><article class="campaign-case"><span><?= $escape($case['sector']) ?></span><h3><?= $escape($case['situation']) ?></h3><p><?= $escape($case['work']) ?></p><strong>Qué entregamos</strong><p><?= $escape($case['result']) ?></p></article><?php endforeach; ?></div></div></section>
 <?php endif; ?>
 <?php if ($slug === 'estrategia-digital'): ?>
-<section class="bg-soft"><div class="container"><span class="section-subtitle">UN PLAN, DISTINTAS SOLUCIONES</span><h2>Empezamos por lo que necesitas.</h2><nav class="campaign-service-links" aria-label="Servicios para tu estrategia"><?php foreach ($services as $key => $item): if ($key === $slug) continue; ?><a href="/campanas/<?= $escape($key) ?>.php"><?= $escape($item[0]) ?> <span>↗</span></a><?php endforeach; ?></nav></div></section>
+<section class="bg-soft"><div class="container"><span class="section-subtitle">UN PLAN, DISTINTAS SOLUCIONES</span><h2>Empezamos por lo que necesitas.</h2><nav class="campaign-service-links" aria-label="Servicios para tu estrategia"><?php foreach ($services as $key => $item): if ($key === $slug) continue; ?><a href="/campanas/<?= $escape($key) ?>.php"><?= $escape($item[0]) ?> <span aria-hidden="true">→</span></a><?php endforeach; ?></nav></div></section>
 <?php endif; ?>
 <?php $testimonials = array_filter($content['testimonials'] ?? [], static function ($item) use ($slug) { return ($item['approved'] ?? false) === true && in_array($slug, $item['services'] ?? [], true); }); if ($testimonials): ?>
 <section><div class="container"><span class="section-subtitle">EN PALABRAS DE NUESTROS CLIENTES</span><h2>Su experiencia,<br>contada por ellos.</h2><div class="campaign-case-grid"><?php foreach ($testimonials as $item): ?><figure class="campaign-case"><blockquote><p>«<?= $escape($item['quote']) ?>»</p></blockquote><figcaption><?= $escape($item['author']) ?> · <?= $escape($item['company']) ?></figcaption></figure><?php endforeach; ?></div></div></section>

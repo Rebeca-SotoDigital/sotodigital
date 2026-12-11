@@ -3,3 +3,17 @@
 
 .service-page .service-return{display:inline-flex;align-items:center;gap:8px;width:fit-content;max-width:100%;min-height:44px;padding:6px 0;margin-bottom:18px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#254b60;font-size:.82rem;font-weight:600;line-height:1.4;text-decoration:none}.service-page .service-return:hover{color:#005c80;text-decoration:underline;text-underline-offset:4px}.service-page .service-return:focus-visible{outline:2px solid #007baa;outline-offset:4px;border-radius:3px}
 .service-page .process-grid article>span{color:#1858b9;font-size:.8125rem}
+
+/* Same background rhythm as the home: hero gradient, then white and grey alternating, strong blue to close.
+   The LED page keeps its own look (it lives on a separate branch). */
+.service-page:not(.service-pantalla-led-raos) > .service-intro {
+    background:
+        radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
+        radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
+        #fafbf9;
+}
+.service-page:not(.service-pantalla-led-raos) > section:nth-of-type(even) { background: #fff; }
+.service-page:not(.service-pantalla-led-raos) > section:nth-of-type(odd):not(.service-intro) { background: var(--bg-soft); }
+.service-page:not(.service-pantalla-led-raos) > section.service-close:nth-of-type(n) { background: #087ba5; color: #fff; } /* :nth-of-type(n) lifts it above the odd/even rule */
+.service-page:not(.service-pantalla-led-raos) > .service-close h2,
+.service-page:not(.service-pantalla-led-raos) > .service-close p { color: #fff; }

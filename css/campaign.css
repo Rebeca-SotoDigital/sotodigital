@@ -79,3 +79,21 @@
     .campaign-body:not(.campaign-pantalla-led) .logo img { width: clamp(132px, 38vw, 170px); max-width: none; height: auto; }
     .campaign-body:not(.campaign-pantalla-led) .btn-nav { font-size: .8125rem; white-space: nowrap; }
 }
+
+/* Campaign landings speak the home's visual language (the LED landing stays as it is on purpose). */
+.campaign-body:not(.campaign-pantalla-led) main .btn:not(.campaign-form .btn) { background: #ffe44d; color: #172832 !important; } /* .btn forces white text with !important */
+.campaign-body:not(.campaign-pantalla-led) main .btn:not(.campaign-form .btn):hover { background: #ffda20; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-hero .eyebrow {
+    color: #00658b;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+.campaign-body:not(.campaign-pantalla-led) .campaign-hero h1 { color: #000; letter-spacing: -.035em; }
+.campaign-body:not(.campaign-pantalla-led) .campaign-hero h1 > span {
+    color: #007baa;
+    background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}

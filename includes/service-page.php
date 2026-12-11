@@ -58,14 +58,14 @@ $pageStructuredData = [
 ];
 include __DIR__ . '/header.php';
 ?>
-<main id="contenido" class="service-page">
+<main id="contenido" class="service-page service-<?= $escape($service['slug']) ?>">
     <section class="service-intro">
         <div class="container">
             <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="<?= $escape($returnUrl) ?>"><?= $escape($returnLabel) ?></a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
             <span class="section-subtitle"><?= $escape($service['label']) ?></span>
             <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1>
             <p class="service-lead"><?= $escape($service['intro']) ?></p>
-            <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?><?php if ($service['slug'] !== 'pantalla-led-raos'): ?> <span aria-hidden="true">↗</span><?php endif; ?></a>
+            <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
         </div>
     </section>
     <section>
@@ -175,7 +175,7 @@ include __DIR__ . '/header.php';
     <section class="service-related">
         <div class="container"><a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
             <?php foreach ($serviceLinks as $slug => $label): ?>
-                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true">↗</span></a><?php endif; ?>
+                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true"><?= $service['slug'] === 'pantalla-led-raos' ? '↗' : '→' ?></span></a><?php endif; ?>
             <?php endforeach; ?>
         </nav></div>
     </section>
