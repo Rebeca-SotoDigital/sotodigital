@@ -19,17 +19,17 @@ include 'includes/header.php';
                 <a href="#diagnostico" class="btn"><?= SOTO_PROPOSAL_CTA ?></a>
             </div>
         </div>
-        <?php /* Real captures of three projects; desktop only, lazy so the headline stays the first paint. */ ?>
-        <a class="hero-showcase" href="#proyectos" aria-label="Ver proyectos: webs de TecniRefinish, Soto Wash y Why Not">
-            <span class="showcase-window showcase-back">
-                <img src="/img/optimized/projects/soto-wash/portada-desktop.webp" width="1280" height="808" alt="" loading="lazy" decoding="async">
+        <?php /* The two founders, desktop only; links to the team section. */ ?>
+        <a class="hero-showcase hero-team" href="#equipo" aria-label="Conoce al equipo: Rebeca y Jónatan, cofundadores de Soto Digital">
+            <span class="hero-person hero-person-a">
+                <img src="/img/equipo/rebeca.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
+                <span class="hero-person-name"><strong>Rebeca</strong> CEO y cofundadora</span>
             </span>
-            <span class="showcase-window showcase-front">
-                <img src="/img/optimized/projects/tecnirefinish/portada-desktop.webp" width="1280" height="808" alt="" loading="lazy" decoding="async">
+            <span class="hero-person hero-person-b">
+                <img src="/img/equipo/jonatan.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
+                <span class="hero-person-name"><strong>Jónatan</strong> CCO y cofundador</span>
             </span>
-            <span class="showcase-phone">
-                <img src="/img/optimized/projects/why-not/portada-movil.webp" width="390" height="844" alt="" loading="lazy" decoding="async">
-            </span>
+            <span class="hero-team-note">Un equipo contigo en cada paso.</span>
         </a>
     </div>
 </section>
