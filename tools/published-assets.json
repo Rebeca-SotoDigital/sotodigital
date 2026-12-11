@@ -1,8 +1,19 @@
 {
   "note": "Versioned assets live on the server. Update with --mark-published after each upload.",
-  "source_commit": "4b17adb",
-  "verified": "2026-12-11: checked over HTTP on https://soto-digital.com/ (home, /diseno-web.php, /campanas/seo.php). The server runs the manifest of 4b17adb; css/site-services.0582d1d4555b.css was missing (404) and has to be uploaded.",
+  "source_commit": "12ddebf",
   "assets": [
+    "css/campaign.0b9e91ebe86c.css",
+    "css/site-services.4026ed0bd95a.css",
+    "css/site.b21476835aea.css",
+    "fonts/montserrat-latin.6438d7b8ea9c.woff2",
+    "js/campaign-bootstrap.b3de9ef9d231.js",
+    "js/campaign.d3ac83f7005e.js",
+    "js/cookies.be26cb687e45.js",
+    "js/main.378058b65d4e.js",
+    "js/tracking.a0edf5b4b738.js"
+  ],
+  "previous_commit": "4b17adb",
+  "previous_assets": [
     "css/campaign.c0a676aa4eeb.css",
     "css/site-services.0582d1d4555b.css",
     "css/site.df4a0aec77f9.css",
@@ -12,5 +23,6 @@
     "js/cookies.be26cb687e45.js",
     "js/main.378058b65d4e.js",
     "js/tracking.a0edf5b4b738.js"
-  ]
+  ],
+  "verified": "2026-12-11: checked over HTTP on https://soto-digital.com/ (home, /diseno-web.php, /proyecto-cantabria-kebab.php, /campanas/seo.php, /blog/, /campanas/gracias.php, /privacidad.php); all 9 files answer 200 and match the manifest of 12ddebf."
 }
