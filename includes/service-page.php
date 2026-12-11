@@ -137,12 +137,21 @@ include __DIR__ . '/header.php';
     <?php endif; ?>
     <?php $editorialDefinitions = require __DIR__.'/service-content-blocks.php'; $editorialBlocks = $editorialDefinitions[$service['slug']] ?? []; include __DIR__.'/service-blocks-section.php'; ?>
     <?php if (!empty($service['audience'])): ?>
+    <?php if ($serviceIsLed): ?>
     <section>
         <div class="container">
             <h2>Para quién es</h2>
             <p><?= $escape($service['audience']) ?></p>
         </div>
     </section>
+    <?php else: ?>
+    <section class="service-audience">
+        <div class="container service-audience-layout">
+            <div><span class="section-subtitle">A QUIÉN AYUDAMOS</span><h2>Para quién es</h2></div>
+            <p><?= $escape($service['audience']) ?></p>
+        </div>
+    </section>
+    <?php endif; ?>
     <?php endif; ?>
     <section class="bg-soft">
         <div class="container">
@@ -156,6 +165,7 @@ include __DIR__ . '/header.php';
     </section>
     <?php if (in_array($service['slug'], ['diseno-web', 'redes-sociales'], true)) {
         $projectFilter = $service['slug'] === 'diseno-web' ? 'web' : 'social';
+        $projectPreviewLimit = 3; // three cards plus "Ver todos", as on the home (no lone card on the last row)
         include __DIR__ . '/project-section.php';
     } ?>
     <?php if (!empty($service['faqs'])): ?>

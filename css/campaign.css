@@ -101,3 +101,11 @@
 @media (min-width: 801px) {
     .campaign-body:not(.campaign-pantalla-led) .campaign-hero .campaign-split > div:first-child > .btn { display: none; }
 }
+/* Section intros under the heading; three "Qué trabajamos" cards in one row (LED landing excluded). */
+@media (min-width: 701px) {
+    .campaign-body:not(.campaign-pantalla-led) .section-heading { display: block; }
+    .campaign-body:not(.campaign-pantalla-led) .section-heading > p { max-width: 62ch; margin-top: 16px; font-size: .95rem; }
+}
+@media (min-width: 993px) {
+    .campaign-body:not(.campaign-pantalla-led) #servicio .campaign-case-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
