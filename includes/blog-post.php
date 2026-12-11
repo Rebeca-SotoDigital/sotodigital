@@ -39,9 +39,9 @@ include __DIR__.'/header.php';
 <main id="contenido" class="blog-page">
     <article class="container blog-article">
         <header class="blog-heading">
-            <a class="blog-back" href="/blog/">← Volver al blog</a>
+            <nav class="blog-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="/blog/">Blog</a><span aria-hidden="true"> / </span><span aria-current="page"><?= $blogEscape($blogPost['category']) ?></span></nav>
             <p class="section-subtitle"><?= $blogEscape($blogPost['category']) ?></p>
-            <h1><?= $blogEscape($blogPost['title']) ?></h1>
+            <h1><?php $blogTitleParts = explode(': ', $blogPost['title'], 2); /* the part after the colon gets the home highlight */ ?><?php if (count($blogTitleParts) === 2): ?><?= $blogEscape($blogTitleParts[0]) ?>: <span><?= $blogEscape($blogTitleParts[1]) ?></span><?php else: ?><?= $blogEscape($blogPost['title']) ?><?php endif; ?></h1>
             <p class="blog-byline">Por <?= $blogEscape($blogAuthorName !== '' ? $blogAuthorName : $blogSettings['publisher_name']) ?><?php if ($blogModified !== ''): ?> · Actualizado el <time datetime="<?= $blogEscape($blogModified) ?>"><?= $blogEscape($blogDateLabel($blogModified)) ?></time><?php endif; ?><?php if ($blogPublished !== ''): ?> · Publicado el <time datetime="<?= $blogEscape($blogPublished) ?>"><?= $blogEscape($blogDateLabel($blogPublished)) ?></time><?php endif; ?></p>
             <p class="blog-intro"><?= $blogEscape($blogPost['summary']) ?></p>
             <?php if (!empty($blogPost['takeaway'])): ?><aside class="blog-note blog-takeaway"><h2>En resumen</h2><p><?= $blogEscape($blogPost['takeaway']) ?></p></aside><?php endif; ?>
@@ -65,7 +65,7 @@ include __DIR__.'/header.php';
             <?php endforeach; ?>
             <?php if (!empty($blogPost['closing_html'])): ?><?= $blogPost['closing_html'] ?><?php endif; ?>
         </div>
-        <aside class="blog-cta" aria-label="Propuesta para tu negocio"><h2>¿Lo vemos en tu negocio?</h2><p>Cuéntanos tu punto de partida. Revisaremos los datos y nos pondremos en contacto contigo.</p><a class="btn" href="/#diagnostico"><?= SOTO_PROPOSAL_CTA ?></a></aside>
+        <aside class="blog-cta" aria-label="Propuesta para tu negocio"><h2>¿Lo vemos en tu negocio?</h2><p>Cuéntanos tu punto de partida. Revisaremos los datos y nos pondremos en contacto contigo.</p><a class="btn btn-accent" href="/#diagnostico"><?= SOTO_PROPOSAL_CTA ?></a></aside>
         <nav class="blog-related" aria-label="Otros artículos"><h2>Para seguir leyendo</h2><ul>
             <?php foreach ($blogPosts as $related): if (empty($related['approved']) || $related['slug'] === $blogPost['slug']) continue; ?>
             <li><a href="/blog/<?= $blogEscape($related['slug']) ?>.php"><?= $blogEscape($related['title']) ?></a></li>

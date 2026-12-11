@@ -880,3 +880,36 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .campaign-form-actions + .campaign-small { margin-top: 14px; }
+
+/* Blog articles in the site's visual language: home hero gradient, breadcrumb, highlighted title, blue closing CTA. */
+.blog-page { overflow-x: clip; }
+.blog-article .blog-heading { position: relative; isolation: isolate; padding-bottom: 8px; }
+.blog-article .blog-heading::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -60px calc(50% - 50vw) -24px;
+    background:
+        radial-gradient(ellipse at 95% 0%, #cfe9f4, transparent 63%),
+        radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
+        #fafbf9;
+}
+.blog-breadcrumb { display: flex; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: #536571; }
+.blog-breadcrumb a { color: inherit; text-underline-offset: 3px; }
+.blog-breadcrumb a:hover { color: #00658b; }
+.blog-page .blog-heading h1 { color: #000; letter-spacing: -.035em; }
+.blog-page .blog-heading h1 > span {
+    color: #007baa;
+    background: linear-gradient(transparent 82%, #ffe44d 82%, #ffe44d 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.blog-heading .blog-intro { margin-top: 14px; }
+.blog-takeaway { background: #fff; }
+/* The section titles already carry their own numbers ("1. …"), so the index list shows none. */
+.blog-toc ol { list-style: none; padding-left: 0; }
+.blog-article .blog-cta { background: #087ba5; color: #fff; padding: 36px; }
+.blog-article .blog-cta h2, .blog-article .blog-cta p { color: #fff; }
+.blog-related a::after { content: " →"; }
+.blog-related ul { list-style: none; padding-left: 0; }
+@media (max-width: 700px) { .blog-article .blog-heading::before { top: -30px; } } /* matches the article's mobile top padding */
