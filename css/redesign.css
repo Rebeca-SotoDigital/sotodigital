@@ -268,8 +268,9 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 }
 /* Skip icons: triangle plus a bar, so they differ from the play button. */
 [data-testimonials-nav]::before { width: 12px; }
-[data-testimonials-nav="prev"]::before { clip-path: path("M12 0L3 6L12 12ZM0 0H2.5V12H0Z"); }
-[data-testimonials-nav="next"]::before { clip-path: path("M0 0L9 6L0 12ZM9.5 0H12V12H9.5Z"); }
+/* One shape on whole pixels; "prev" is its mirror image, so both render identically. */
+[data-testimonials-nav]::before { clip-path: path("M0 0L8 6L0 12ZM9 0H12V12H9Z"); }
+[data-testimonials-nav="prev"]::before { scale: -1 1; }
 [data-testimonials-toggle][data-state="paused"]::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
 [data-testimonials-toggle][data-state="playing"]::before {
     box-sizing: border-box;
