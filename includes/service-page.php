@@ -216,7 +216,7 @@ include __DIR__ . '/header.php';
     <section class="service-related">
         <div class="container"><?php if ($serviceIsLed): ?><a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a><?php endif; ?><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
             <?php foreach ($serviceLinks as $slug => $label): ?>
-                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true"><?= $service['slug'] === 'pantalla-led-raos' ? '↗' : '→' ?></span></a><?php endif; ?>
+                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?><?php if ($service['slug'] === 'pantalla-led-raos'): ?> <span aria-hidden="true">↗</span><?php endif; ?></a><?php endif; ?>
             <?php endforeach; ?>
         </nav></div>
     </section>

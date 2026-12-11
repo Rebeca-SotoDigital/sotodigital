@@ -76,3 +76,16 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 }
+
+/* "Más soluciones": rounded tags like the project tags, instead of ten loose arrows. */
+.service-page:not(.service-pantalla-led-raos) .service-related nav { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+.service-page:not(.service-pantalla-led-raos) .service-related .text-link {
+    min-height: 44px; margin: 0; padding: 0 18px; justify-content: center;
+    border: 1px solid #c9dbe4; border-radius: 999px; background: #fff;
+    color: #174358; font-size: .875rem; font-weight: 700; text-decoration: none;
+    transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out;
+}
+.service-page:not(.service-pantalla-led-raos) .service-related .text-link:hover { background: #e4f1f6; border-color: #8fc3d8; color: #00658b; text-decoration: none; }
+.service-page:not(.service-pantalla-led-raos) .service-related .text-link:focus-visible { outline: 3px solid #00658b; outline-offset: 3px; }
+@media (max-width: 767px) { .service-page:not(.service-pantalla-led-raos) .service-related .text-link { padding: 0 14px; font-size: .8125rem; } }
+@media (prefers-reduced-motion: reduce) { .service-page:not(.service-pantalla-led-raos) .service-related .text-link { transition: none; } }
