@@ -1,16 +1,16 @@
 {
   "note": "Versioned assets live on the server. Update with --mark-published after each upload.",
-  "source_commit": "b406090",
-  "verified": "2026-12-11: the 9 files were checked on https://soto-digital.com/ (home) and /diseno-web.php; they match the manifest of b406090.",
+  "source_commit": "4b17adb",
+  "verified": "2026-12-11: checked over HTTP on https://soto-digital.com/ (home, /diseno-web.php, /campanas/seo.php). The server runs the manifest of 4b17adb; css/site-services.0582d1d4555b.css was missing (404) and has to be uploaded.",
   "assets": [
-    "css/campaign.6b537a490b02.css",
-    "css/site-services.e1be2e524b23.css",
-    "css/site.acfd7af01387.css",
+    "css/campaign.c0a676aa4eeb.css",
+    "css/site-services.0582d1d4555b.css",
+    "css/site.df4a0aec77f9.css",
     "fonts/montserrat-latin.6438d7b8ea9c.woff2",
     "js/campaign-bootstrap.b3de9ef9d231.js",
     "js/campaign.d3ac83f7005e.js",
     "js/cookies.be26cb687e45.js",
-    "js/main.e86a77bd5c69.js",
+    "js/main.378058b65d4e.js",
     "js/tracking.a0edf5b4b738.js"
   ]
 }

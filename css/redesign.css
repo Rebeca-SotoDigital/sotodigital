@@ -998,3 +998,12 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     .legal-page .legal-section { padding: 40px 0 64px; }
     .simple-page .simple-hero { padding-block: 48px 72px; }
 }
+
+/* "Ver todos los proyectos": no native triangle; the arrow sits in the label. */
+.projects-more > summary { list-style: none; }
+.projects-more > summary::-webkit-details-marker { display: none; }
+/* Projects intro under the title on the home too, as on service pages and landings. */
+@media (min-width: 701px) {
+    .home-page .projects-section .section-heading { display: block; }
+    .home-page .projects-section .section-heading > p { max-width: 62ch; margin-top: 16px; }
+}

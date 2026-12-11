@@ -17,7 +17,7 @@ $projectServiceNames = ['web' => 'Web', 'social' => 'Redes', 'branding' => 'Iden
         <div class="projects-grid">
             <?php $projectItems=array_values($projectItems); $projectLimit=isset($projectPreviewLimit)?max(1,(int)$projectPreviewLimit):count($projectItems); ?>
             <?php foreach ($projectItems as $projectIndex => $project): ?>
-                <?php if ($projectIndex === $projectLimit): ?></div><details class="projects-more"><summary><span class="projects-show-label">Ver todos los proyectos (<?= count($projectItems) ?>)</span><span class="projects-hide-label">Ver menos</span></summary><div class="projects-grid"><?php endif; ?>
+                <?php if ($projectIndex === $projectLimit): ?></div><details class="projects-more"><summary><span class="projects-show-label">Ver todos los proyectos (<?= count($projectItems) ?>) <span aria-hidden="true">↓</span></span><span class="projects-hide-label">Ver menos <span aria-hidden="true">↑</span></span></summary><div class="projects-grid"><?php endif; ?>
                 <?php
                 $case = $projectDetails[$project['theme']];
                 $cover = $case['cover'];

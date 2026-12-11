@@ -117,8 +117,6 @@
         radial-gradient(ellipse at 10% 100%, #fff3c9, transparent 55%),
         #fafbf9;
 }
-.campaign-body:not(.campaign-pantalla-led) .campaign-process article { border-top-color: #087ba5; }
-.campaign-body:not(.campaign-pantalla-led) .campaign-process article > span { color: #00658b; }
 .campaign-body:not(.campaign-pantalla-led) .campaign-contact { color: #fff; }
 .campaign-body:not(.campaign-pantalla-led) .campaign-contact .section-subtitle { color: #c8f0ff; }
 .campaign-body:not(.campaign-pantalla-led) .campaign-contact h2 { color: #fff; }
@@ -135,3 +133,6 @@
 .campaign-body:not(.campaign-pantalla-led) main > section.campaign-contact:nth-of-type(n):not(.campaign-hero) { background: #087ba5; }
 .campaign-body:not(.campaign-pantalla-led) main > section:nth-of-type(odd) .campaign-case,
 .campaign-body:not(.campaign-pantalla-led) main > section.campaign-multichannel + section .campaign-case { background: #fff; }
+/* Numbered steps as on the service pages and the home: thin grey rule, number only. */
+.campaign-body .campaign-process article { border-top: 1px solid #56616b; padding-top: 24px; }
+.campaign-body .campaign-process article > span { color: #1858b9; font-size: .8125rem; font-weight: 700; letter-spacing: 1px; }

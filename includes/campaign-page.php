@@ -59,9 +59,9 @@ include __DIR__ . '/header.php';
 
 <section id="plan"><div class="container"><div class="section-heading"><div><span class="section-subtitle">DE LA PRIMERA CONVERSACIÓN AL PLAN</span><h2>Antes de hacer,<br>entendemos tu negocio.</h2></div><p>Te explicamos qué proponemos, por qué y cómo valoraremos su evolución. La revisión inicial de los datos que nos aportas es gratuita y sin compromiso. Según tus necesidades, te llamamos o te enviamos una propuesta por email.</p></div><div class="process-grid campaign-process">
 <?php if (!empty($serviceDetails['process'])): foreach ($serviceDetails['process'] as $step): ?><article><span><?= $escape($step['label']) ?></span><h3><?= $escape($step['title']) ?></h3><p><?= $escape($step['text']) ?></p></article><?php endforeach; else: ?>
-<article><span>01 / AUDITORÍA</span><h3>Tu punto de partida.</h3><p>Revisamos los datos que nos facilitas para entender tu negocio, tus objetivos y qué necesitas.</p></article>
-<article><span>02 / ESTRATEGIA</span><h3>Un camino concreto.</h3><p>Elegimos contigo por dónde empezar, qué contar y en qué canales. Recibes un plan ajustado a tus objetivos y presupuesto.</p></article>
-<article><span>03 / PROPUESTA</span><h3>Sabrás qué vamos a hacer.</h3><p>Te explicamos las acciones propuestas, la inversión y cómo revisaremos el avance. Acordamos contigo qué necesitamos para empezar, sin prometer ventas ni posiciones garantizadas.</p></article>
+<article><span>01</span><h3>Tu punto de partida.</h3><p>Revisamos los datos que nos facilitas para entender tu negocio, tus objetivos y qué necesitas.</p></article>
+<article><span>02</span><h3>Un camino concreto.</h3><p>Elegimos contigo por dónde empezar, qué contar y en qué canales. Recibes un plan ajustado a tus objetivos y presupuesto.</p></article>
+<article><span>03</span><h3>Sabrás qué vamos a hacer.</h3><p>Te explicamos las acciones propuestas, la inversión y cómo revisaremos el avance. Acordamos contigo qué necesitamos para empezar, sin prometer ventas ni posiciones garantizadas.</p></article>
 <?php endif; ?>
 </div></div></section>
 <?php if ($slug !== 'pantalla-led'): ?>

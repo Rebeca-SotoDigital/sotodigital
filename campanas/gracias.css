@@ -30,3 +30,6 @@ body.campaign-body > header, body.campaign-body > footer { flex-shrink: 0; }
 .thanks-next { background: #fff; border-left: 4px solid #ffe44d; border-radius: 8px; box-shadow: 0 10px 30px rgba(17,44,59,.06); }
 .thanks-next a.btn { margin-top: 6px; padding: 12px 22px; text-decoration: none; color: #172832 !important; background: #ffe44d; }
 .thanks-next a.btn:hover { background: #ffd919; }
+/* Header button in the site's blue outline, as on every other page. */
+.campaign-body header .btn-nav.thanks-home { background: transparent; border: 1px solid #007baa; color: #00658b !important; }
+.campaign-body header .btn-nav.thanks-home:hover { background: #e3f2f8; }
