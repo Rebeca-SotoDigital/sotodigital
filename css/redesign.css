@@ -860,3 +860,22 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
     .hero-person-name strong { font-size: .95rem; }
     .hero-team-note { bottom: 1%; padding: 10px 12px 10px 14px; font-size: .875rem; }
 }
+
+/* Free proposal block: the copy sits beside the video instead of leaving an empty column. */
+@media (min-width: 1100px) {
+    .home-page .contact-process-video {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 32px;
+        align-items: start;
+    }
+    .home-page .contact-process-video video { grid-column: 1; grid-row: 1 / 3; max-height: 420px; }
+    .home-page .contact-process-video h3 { grid-column: 2; grid-row: 1; margin: -4px 0 12px; }
+    .home-page .contact-process-video figcaption { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; font-size: .9375rem; }
+}
+/* The section title already asks the question; the form keeps its name for screen readers only. */
+.home-page #diagnostico .campaign-form > h3 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.campaign-form-actions + .campaign-small { margin-top: 14px; }
