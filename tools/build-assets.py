@@ -4,11 +4,24 @@
 Edit the source CSS/JS files, then rebuild and deploy the generated files and
 includes/asset-manifest.php together. Previous versions remain available so
 cached HTML does not reference missing files during deployment.
+
+Versioned files are never deleted while any of these manifests uses them:
+  1. the one just generated (current build);
+  2. the one committed in git HEAD (last reviewed version);
+  3. the one live on the server and the one live before it, both recorded in
+     tools/published-assets.json (pages cached from the previous upload still
+     ask for the older files for a while).
+Everything else is an intermediate build and is removed.
+
+After uploading a release to Arsys, record it as the live version:
+    python3 tools/build-assets.py --mark-published
 """
 from pathlib import Path
 import hashlib
 import json
 import re
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 manifest = {}
@@ -68,14 +81,53 @@ lines.append('];')
 for name, path in manifest.items():
     print(f'{name} -> {path} ({(ROOT / path).stat().st_size} bytes)')
 
-# Keep current and one previous version; remove orphaned versioned assets.
-for directory in ['css','js','fonts']:
-    for file in (ROOT/directory).iterdir():
-        if not re.match(r'^.+\.[a-f0-9]{12}\.(css|js|woff2)$',file.name): continue
-        source=re.sub(r'\.[a-f0-9]{12}(?=\.)','',file.name)
-        if directory+'/'+source not in manifest: file.unlink()
-for source,current in manifest.items():
-    path=Path(source)
-    candidates=[p for p in (ROOT/path.parent).glob(path.stem+'.*'+path.suffix) if re.match(r'^'+re.escape(path.stem)+r'\.[a-f0-9]{12}'+re.escape(path.suffix)+r'$',p.name) and p.as_posix()!=(ROOT/current).as_posix()]
-    candidates.sort(key=lambda p:p.stat().st_mtime,reverse=True)
-    for stale in candidates[1:]: stale.unlink()
+# Remove intermediate builds, but never a version that the current build, the
+# last commit or the live site (tools/published-assets.json) still references.
+PUBLISHED = ROOT / 'tools/published-assets.json'
+VERSIONED = re.compile(r'^.+\.[a-f0-9]{12}\.(css|js|woff2)$')
+
+def committed_assets():
+    try:
+        text = subprocess.run(['git', 'show', 'HEAD:includes/asset-manifest.php'], cwd=ROOT,
+                              capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return set(re.findall(r'=>\s*"([^"]+)"', text))
+
+def published_record():
+    return json.loads(PUBLISHED.read_text()) if PUBLISHED.exists() else {}
+
+def published_assets():
+    record = published_record()
+    return set(record.get('assets', [])) | set(record.get('previous_assets', []))
+
+if '--mark-published' in sys.argv:
+    try:
+        commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT,
+                                capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+    previous = published_record()
+    record = {
+        'note': 'Versioned assets live on the server. Update with --mark-published after each upload.',
+        'source_commit': commit,
+        'assets': sorted(manifest.values()),
+    }
+    if previous.get('assets') and sorted(previous['assets']) != record['assets']:
+        record['previous_commit'] = previous.get('source_commit')
+        record['previous_assets'] = previous['assets']
+    elif previous.get('previous_assets'):
+        record['previous_commit'] = previous.get('previous_commit')
+        record['previous_assets'] = previous['previous_assets']
+    PUBLISHED.write_text(json.dumps(record, indent=2, ensure_ascii=False) + '\n')
+    print(f'Recorded {len(manifest)} assets as published ({PUBLISHED.relative_to(ROOT)}).')
+
+keep = set(manifest.values()) | committed_assets() | published_assets()
+for path in sorted(keep):
+    if not (ROOT / path).exists():
+        print(f'WARNING: {path} is referenced but missing; restore it before publishing.')
+for directory in ['css', 'js', 'fonts']:
+    for file in (ROOT / directory).iterdir():
+        if VERSIONED.match(file.name) and f'{directory}/{file.name}' not in keep:
+            file.unlink()
+            print(f'removed {directory}/{file.name}')
