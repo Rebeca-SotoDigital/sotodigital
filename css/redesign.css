@@ -127,6 +127,20 @@ body{padding-top:94px}section{padding:96px 0;scroll-margin-top:100px}.container{
 .project-card .case-link { margin-top: auto; }
 /* The stretched link must keep the card as its containing block on hover. */
 .project-card .case-link:hover { transform: none; opacity: 1; }
+/* Lighter "Ver proyecto": outlined button sized to its text, so the yellow
+   proposal CTA stays the strongest button on the page. The whole card stays clickable. */
+.project-card .btn.case-link {
+    align-self: flex-start;
+    width: auto;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid #007baa;
+    background: transparent;
+    color: #00658b !important;
+    font-size: .875rem;
+}
+.project-card:hover .btn.case-link,
+.project-card .btn.case-link:focus-visible { background: #e3f2f8; }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .project-card { transition: box-shadow .4s ease; }
@@ -740,3 +754,14 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 @media(max-width: 800px) { .contact-process-video video { margin-inline: auto; } .contact-process-video figcaption { margin-inline: auto; } }
 
 .service-explainer video { display: block; width: auto; max-width: 100%; max-height: 600px; height: auto; justify-self: center; border-radius: 18px; background: #142b53; }
+
+/* Home backgrounds: three tones only (white, light grey, dark blue), alternating
+   section by section; the corporate blue stays for «Hagamos que pase algo». */
+.home-page :is(#soluciones, #diagnostico, #pantalla, .team-section, #preguntas) { background: #fff; }
+.home-page :is(#servicios, #proyectos, #testimonios) { background: var(--bg-soft); }
+.home-page #servicios .service-row:nth-child(odd) { background: #fff; }
+.home-page #pantalla { border-block: 0; }
+.home-page #diagnostico .campaign-form { border: 1px solid #e1e6e9; }
+.home-page .team-grid article { background: var(--bg-soft); }
+.home-page .testimonial { border-color: #e1e6e9; }
+.home-page .testimonial figcaption { border-bottom-color: #e8ecee; }
