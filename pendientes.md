@@ -21,11 +21,11 @@ Cada entrada del blog debe llevar su propio vídeo. Queda grabar e incorporar un
 
 ## Web y publicación en Arsys
 
-- [ ] Publicar los ajustes recientes de páginas de servicios y landings con `includes/asset-manifest.php` y los recursos versionados. Revisar en móvil y escritorio la maquetación, los vídeos y los formularios, incluidas las páginas de Google Ads y ChatGPT Ads.
-- [ ] Publicar la entrada sobre qué publicar en la web de tu negocio y subir el `sitemap.xml` y `robots.txt` actualizados.
+- [ ] Revisar en móvil y escritorio la maquetación, los vídeos, los enlaces y los formularios de la portada, el blog, las páginas de servicio y las landings publicadas en Arsys.
+- [ ] Subir las nuevas versiones de `sitemap.xml` y `robots.txt` a Arsys y comprobar las dos URL públicas.
 - [ ] Añadir al carrusel de testimonios los indicadores de posición y un botón independiente de detenerlo. Comprobar la rotación, los controles y los enlaces a las fichas en móvil y escritorio.
 - [ ] Incorporar a las fichas los resultados de clientes que se puedan verificar y cuenten con autorización para publicarlos.
-- [ ] Ajustar `tools/tests/audit-static.py` para que la comprobación de recursos respete la retención de versiones en uso. El test admite dos versiones y actualmente hay tres de `css/site.css` y `css/site-services.css`.
+- [ ] Actualizar `tools/tests/blog-editorial.py` para que compruebe los pies de imagen y la firma actuales del blog. La prueba falla al contar los pies con la antigua etiqueta «Ejemplo ilustrativo».
 
 ## WhatsApp y Brevo
 
@@ -58,7 +58,7 @@ Cada entrada del blog debe llevar su propio vídeo. Queda grabar e incorporar un
 
 - [ ] Revisar en Search Console que Google lee el sitemap publicado y comprobar la indexación de `/blog/` y sus tres artículos originales.
 - [ ] Comprobar la indexación de `/chatgpt-ads.php` y `/blog/publicidad-chatgpt-antes-de-invertir.php`. Solicitarla si falta la solicitud correspondiente.
-- [ ] Solicitar en Search Console la indexación de `/blog/que-publicar-en-la-web-de-tu-negocio.php` tras publicarla en Arsys.
+- [ ] Solicitar en Search Console la indexación de la entrada publicada `/blog/que-publicar-en-la-web-de-tu-negocio.php`.
 
 ## Legal y privacidad
 

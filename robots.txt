@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
 
-# El sitemap incluye la portada, los servicios, los proyectos y las entradas del blog.
-# Se permite rastrear /blog/ y los recursos de vídeo e imagen que usan sus entradas.
+# El sitemap incluye el índice /blog/, sus artículos y las demás páginas canónicas.
+# El rastreo incluye las imágenes y los vídeos alojados en /img/videos/.
 # Las landings /campanas/ quedan fuera del sitemap; se permite leer su noindex.
 # El rastreo también permite leer el noindex de borradores y API.
 # Apache protege las rutas privadas mediante .htaccess.
