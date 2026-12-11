@@ -5,7 +5,7 @@
             <div class="footer-col">
                 <h2>SOTO DIGITAL</h2>
                 <p>Estrategia, creatividad y soluciones digitales para que tu negocio se vea, conecte y destaque.</p>
-                <p>Maliaño, Cantabria · Trabajamos con empresas de toda España.</p>
+                <p>Trabajamos con empresas de toda España.</p>
                 <div class="social-links">
                     <a href="https://instagram.com/sotodigital" aria-label="Instagram de Soto Digital" target="_blank" rel="noopener noreferrer">
                         <i class="icon icon-instagram" aria-hidden="true"></i>
@@ -24,6 +24,19 @@
                         <?php endif; ?>
                     <?php endforeach; ?>
                     <li><a href="/blog/">Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col footer-contact">
+                <h2>Contacto</h2>
+                <ul>
+                    <li><a href="mailto:info@soto-digital.com">info@soto-digital.com</a></li>
+                    <?php if (preg_match('/^34([0-9]{9})$/D', SOTO_WHATSAPP_NUMBER, $footerPhone)): ?>
+                        <li><a href="<?= htmlspecialchars('https://wa.me/' . SOTO_WHATSAPP_NUMBER, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"
+                               aria-label="WhatsApp <?= htmlspecialchars(implode(' ', str_split($footerPhone[1], 3)), ENT_QUOTES, 'UTF-8') ?> (se abre en una pestaña nueva)">WhatsApp <?= htmlspecialchars(preg_replace('/^(\d{3})(\d{2})(\d{2})(\d{2})$/', '$1 $2 $3 $4', $footerPhone[1]), ENT_QUOTES, 'UTF-8') ?></a></li>
+                    <?php endif; ?>
+                    <li>Maliaño, Cantabria</li>
+                    <li><a class="footer-cta" href="/#diagnostico"><?= SOTO_PROPOSAL_CTA ?></a></li>
                 </ul>
             </div>
 

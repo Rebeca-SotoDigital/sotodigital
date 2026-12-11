@@ -765,3 +765,18 @@ header .nav-links .btn-nav:hover, #pantalla .btn-nav:hover { background: #e3f2f8
 .home-page .team-grid article { background: var(--bg-soft); }
 .home-page .testimonial { border-color: #e1e6e9; }
 .home-page .testimonial figcaption { border-bottom-color: #e8ecee; }
+
+/* Footer: three columns (about, services, contact) instead of two far apart. */
+.footer-top { grid-template-columns: 1.5fr 1fr 1fr; }
+.footer-contact li { color: #b2b6be; line-height: 1.8; }
+.footer-contact li { font-size: .8rem; } /* same size as the footer links */
+.footer-contact a { overflow-wrap: anywhere; }
+.footer-contact .footer-cta { color: #ffe44d; font-weight: 700; }
+.footer-contact .footer-cta:hover { color: #fff; }
+@media (max-width: 992px) and (min-width: 701px) {
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-top > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+    .footer-top { grid-template-columns: 1fr; }
+}
