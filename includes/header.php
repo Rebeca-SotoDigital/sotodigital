@@ -67,7 +67,7 @@ $stylesheet = $siteAssets[!empty($serviceStyles) ? 'css/site-services.css' : 'cs
         <nav class="nav-links" id="nav-links" aria-label="Navegación principal">
             <a href="/#servicios">Servicios</a>
             <a href="/#proyectos">Proyectos</a>
-            <a href="/#pantalla">Pantalla LED</a>
+            <a href="/pantalla-led-raos.php">Pantalla LED</a>
             <a href="/blog/">Blog</a>
             <a href="/#contacto">Contacto</a>
             <a href="/#diagnostico" class="btn btn-nav"><?= SOTO_PROPOSAL_SHORT_CTA ?></a>

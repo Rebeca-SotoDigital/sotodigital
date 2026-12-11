@@ -18,7 +18,7 @@ Principal: `/campanas/index.php`.
 | Contenidos | `/campanas/marketing-contenidos.php` | agencia marketing contenidos; redacción contenidos web empresas |
 | SEO | `/campanas/seo.php` | agencia SEO Cantabria; posicionamiento web empresas |
 | SEM | `/campanas/sem.php` | agencia SEM; publicidad buscadores Cantabria |
-| Pantalla LED | `/campanas/pantalla-led.php` | publicidad pantalla LED Cantabria; anunciarse pantalla Raos |
+| Pantalla LED | `/pantalla-led-raos.php` (la antigua `/campanas/pantalla-led.php` redirige aquí con sus parámetros UTM) | publicidad pantalla LED Cantabria; anunciarse pantalla Raos |
 
 No están enlazadas desde la web pública ni incluidas en sitemap. Llevan noindex/nofollow en HTML y cabeceras. Son URLs públicas, compartibles, sin comprobación de referer ni bloqueo por gclid: esos parámetros no autentican el origen y bloquearlos puede impedir revisar destinos de Ads. No añadir Disallow en robots.txt: el buscador debe poder leer noindex.
 

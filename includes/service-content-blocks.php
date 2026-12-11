@@ -46,4 +46,19 @@ return [
    ['title'=>'Revisión de los envíos', 'text'=>'Analizamos entregas, rebotes, clics, bajas y respuestas disponibles. Contrastamos qué aporta cada envío y qué conviene ajustar.'],
   ]],
  ],
+ 'pantalla-led-raos' => [
+  ['id'=>'packs', 'eyebrow'=>'PACKS PREVISTOS', 'heading'=>'Packs de publicidad previstos para Raos', 'intro'=>'Dinos qué modalidad te interesa. Confirmaremos tarifas, calendario y condiciones de emisión cuando la pantalla esté disponible.', 'items'=>[
+   ['title'=>'Semana de lanzamiento', 'text'=>'Una opción inicial para negocios de la zona. La promoción y sus condiciones se anunciarán cuando se confirme la apertura.'],
+   ['title'=>'Campaña de una semana', 'text'=>'Para dar visibilidad a una oferta puntual, una inauguración o un evento con fecha.'],
+   ['title'=>'Campaña mensual', 'text'=>'Para mantener visible tu negocio o una promoción durante un mes.'],
+   ['title'=>'Campaña trimestral', 'text'=>'Para mantener presencia en Raos durante tres meses, por ejemplo durante una temporada comercial.'],
+   ['title'=>'Campaña mensual destacada', 'text'=>'Una modalidad prevista con un anuncio más largo y mayor frecuencia de emisión.'],
+   ['title'=>'Campaña a medida', 'text'=>'Para eventos, campañas de mayor duración o necesidades de calendario específicas.'],
+  ]],
+  ['eyebrow'=>'QUÉ PUEDES ANUNCIAR', 'heading'=>'Anuncios para negocios y mensajes para ocasiones especiales', 'intro'=>'Indícanos si tienes una pieza preparada, si necesitas ayuda con el diseño o si quieres consultar por un mensaje puntual.', 'items'=>[
+   ['title'=>'Emisión de tu anuncio', 'text'=>'Si ya tienes una imagen o un vídeo, revisaremos cómo adaptarlo al formato horizontal de la pantalla. Facilitaremos las especificaciones de entrega antes de preparar la pieza.'],
+   ['title'=>'Diseño y adaptación', 'text'=>'Podemos preparar un anuncio a partir de tu logo, fotos y mensaje, con texto breve y legible desde la vía. El diseño se presupuesta aparte.'],
+   ['title'=>'Mensajes para ocasiones especiales', 'text'=>'Recogemos interés para felicitaciones, bienvenidas y sorpresas. Cuéntanos qué quieres mostrar y cuándo te gustaría hacerlo.'],
+  ]],
+ ],
 ];

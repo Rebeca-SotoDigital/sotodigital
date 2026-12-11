@@ -32,10 +32,10 @@ $returnSections = [
     'google-ads' => 'servicio-seo-sem',
     'meta-ads' => 'servicio-publicidad',
     'chatgpt-ads' => 'servicio-publicidad',
-    'pantalla-led-raos' => 'pantalla',
+    'pantalla-led-raos' => 'servicio-pantalla',
 ];
 $returnUrl = '/#' . $returnSections[$service['slug']];
-$returnLabel = $service['slug'] === 'pantalla-led-raos' ? 'Pantalla LED' : 'Servicios';
+$returnLabel = 'Servicios';
 $pageStructuredData = [
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -59,14 +59,13 @@ $pageStructuredData = [
 include __DIR__ . '/header.php';
 ?>
 <main id="contenido" class="service-page service-<?= $escape($service['slug']) ?>">
-    <?php $serviceIsLed = $service['slug'] === 'pantalla-led-raos'; ?>
     <section class="service-intro">
-        <div class="container<?= $serviceIsLed ? '' : ' service-intro-split' ?>">
-            <?php if (!$serviceIsLed): ?><div class="service-intro-copy"><?php endif; ?>
+        <div class="container service-intro-split">
+            <div class="service-intro-copy">
             <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true"> / </span><a href="<?= $escape($returnUrl) ?>"><?= $escape($returnLabel) ?></a><span aria-hidden="true"> / </span><span aria-current="page"><?= $escape($serviceLinks[$service['slug']]) ?></span></nav>
             <span class="section-subtitle"><?= $escape($service['label']) ?></span>
             <?php
-            // Same highlight as the home, blog and campaign titles: one phrase in blue with the yellow underline. The LED page keeps its own branch.
+            // Same highlight as the home, blog and campaign titles: one phrase in blue with the yellow underline.
             $serviceHeadingHighlights = [
                 'diseno-web' => 'empresas y negocios',
                 'publicidad-digital' => 'dirección',
@@ -78,15 +77,16 @@ include __DIR__ . '/header.php';
                 'branding' => 'diseño gráfico',
                 'email-marketing' => 'seguir en contacto',
                 'marketing-contenidos' => 'da voz a tu negocio',
+                'pantalla-led-raos' => 'dar visibilidad a tu negocio',
             ];
-            $serviceHighlight = $serviceIsLed ? null : ($serviceHeadingHighlights[$service['slug']] ?? null);
+            $serviceHighlight = $serviceHeadingHighlights[$service['slug']] ?? null;
             $serviceHighlightAt = $serviceHighlight !== null ? mb_strpos($service['heading'], $serviceHighlight) : false;
             ?>
             <?php if ($serviceHighlightAt !== false): ?><h1 class="service-heading-highlight"><?= $escape(mb_substr($service['heading'], 0, $serviceHighlightAt)) ?><span><?= $escape($serviceHighlight) ?></span><?= $escape(mb_substr($service['heading'], $serviceHighlightAt + mb_strlen($serviceHighlight))) ?></h1><?php else: ?>
             <h1><?php if (isset($service['heading_emphasis'])): ?><strong><?= $escape($service['heading_emphasis']) ?></strong><?= $escape(substr($service['heading'], strlen($service['heading_emphasis']))) ?><?php else: ?><?= $escape($service['heading']) ?><?php endif; ?></h1><?php endif; ?>
             <p class="service-lead"><?= $escape($service['intro']) ?></p>
-            <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
-            <?php if (!$serviceIsLed): ?></div><?php $heroTeamHref = '/#equipo'; include __DIR__ . '/hero-team.php'; endif; ?>
+            <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($slug === 'pantalla-led' ? $service['cta'] : SOTO_PROPOSAL_CTA) /* the screen collects interest, not proposals */ ?></a><?php if (!empty($service['hero_link'])): ?> <a class="text-link service-hero-link" href="<?= $escape($service['hero_link'][1]) ?>"><?= $escape($service['hero_link'][0]) ?> →</a><?php endif; ?>
+            </div><?php $heroTeamHref = '/#equipo'; include __DIR__ . '/hero-team.php'; ?>
         </div>
     </section>
     <section>
@@ -133,6 +133,13 @@ include __DIR__ . '/header.php';
             'Rebeca explica cómo gestionamos las redes sociales en Soto Digital',
             'Ver el vídeo de redes sociales',
         ],
+        // Shows only once img/videos/pantalla-led-raos.mp4 (and its -portada.jpg) exist.
+        'pantalla-led-raos' => [
+            'La pantalla LED de Raos, explicada por Rebeca.',
+            'Dónde estará, qué formatos tendrá y cómo puedes reservar tu interés para anunciarte.',
+            'Rebeca explica el proyecto de pantalla LED en Raos',
+            'Ver el vídeo de la pantalla LED',
+        ],
         'branding' => [
             'Tu marca habla antes que tú.',
             'Descubre cómo trabajamos el branding y la identidad visual de tu negocio.',
@@ -155,21 +162,12 @@ include __DIR__ . '/header.php';
     <?php endif; ?>
     <?php $editorialDefinitions = require __DIR__.'/service-content-blocks.php'; $editorialBlocks = $editorialDefinitions[$service['slug']] ?? []; include __DIR__.'/service-blocks-section.php'; ?>
     <?php if (!empty($service['audience'])): ?>
-    <?php if ($serviceIsLed): ?>
-    <section>
-        <div class="container">
-            <h2>Para quién es</h2>
-            <p><?= $escape($service['audience']) ?></p>
-        </div>
-    </section>
-    <?php else: ?>
     <section class="service-audience">
         <div class="container service-audience-layout">
             <div><span class="section-subtitle">A QUIÉN AYUDAMOS</span><h2>Para quién es</h2></div>
             <p><?= $escape($service['audience']) ?></p>
         </div>
     </section>
-    <?php endif; ?>
     <?php endif; ?>
     <section class="bg-soft">
         <div class="container">
@@ -200,7 +198,7 @@ include __DIR__ . '/header.php';
     <?php endif; ?>
     <section id="solicitud" class="campaign-contact">
         <div class="container campaign-split"><div><span class="section-subtitle">EL SIGUIENTE PASO</span><?php if ($slug === 'pantalla-led'): ?><h2>Quiero información cuando esté disponible.</h2><p>Cuéntanos tu negocio y qué te gustaría anunciar. Guardaremos tu consulta como interés en la pantalla LED para informarte cuando podamos confirmar disponibilidad y condiciones. No implica reserva ni pago.</p><?php else: ?><h2>Cuéntanos qué necesitas.</h2><p>Pide una propuesta gratuita. Revisaremos los datos que nos aportes y, según tus necesidades, te llamaremos si has dejado móvil o te enviaremos una propuesta por email.</p><?php endif; ?>
-        <?php if (!$serviceIsLed): ?>
+        <?php if ($slug !== 'pantalla-led'): /* the video talks about proposals; the screen only collects interest */ ?>
         <figure class="contact-process-video">
             <h3>¿Qué pasa cuando contactas con nosotros?</h3>
             <video controls muted playsinline preload="none" width="720" height="1280" data-viewport-video poster="/img/videos/que-pasa-cuando-contactas-portada.jpg" aria-label="Rebeca explica qué pasa después de contactar con Soto Digital">
@@ -214,20 +212,11 @@ include __DIR__ . '/header.php';
         </div>
     </section>
     <section class="service-related">
-        <div class="container"><?php if ($serviceIsLed): ?><a class="service-return" href="<?= $escape($returnUrl) ?>"><span aria-hidden="true">←</span> <?= $escape($returnLabel) ?></a><?php endif; ?><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
+        <div class="container"><h2>Más soluciones para tu negocio</h2><nav aria-label="Otros servicios">
             <?php foreach ($serviceLinks as $slug => $label): ?>
-                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true"><?= $service['slug'] === 'pantalla-led-raos' ? '↗' : '→' ?></span></a><?php endif; ?>
+                <?php if ($slug !== $service['slug']): ?><a class="text-link" href="/<?= $escape($slug) ?>.php"><?= $escape($label) ?> <span aria-hidden="true">→</span></a><?php endif; ?>
             <?php endforeach; ?>
         </nav></div>
     </section>
-    <?php if ($serviceIsLed): ?>
-    <section class="campaign-contact service-close">
-        <div class="container">
-            <h2><?= $escape($service['closing_title'] ?? 'Hablemos de tu proyecto') ?></h2>
-            <p><?= $escape($service['closing_text'] ?? 'Cuéntanos tu negocio y te enviamos una propuesta gratuita y sin compromiso.') ?></p>
-            <a class="btn btn-accent" href="<?= $escape($contactUrl) ?>"><?= $escape($service['slug'] === 'pantalla-led-raos' ? $service['cta'] : SOTO_PROPOSAL_CTA) ?></a>
-        </div>
-    </section>
-    <?php endif; ?>
 </main>
 <?php include __DIR__ . '/footer.php'; ?>

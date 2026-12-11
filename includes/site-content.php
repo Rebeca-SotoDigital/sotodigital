@@ -27,5 +27,5 @@ const SOTO_SERVICES = [
     'servicio-email-marketing' => ['Email marketing', '/email-marketing.php', ' para mantener el contacto', 'Newsletters y campañas de correo para avisar a tus clientes de novedades y no perderlos de vista.'],
     'servicio-marketing-contenidos' => ['Marketing de contenidos', '/marketing-contenidos.php', ' que aporta valor', 'Artículos, textos y piezas que explican lo que haces y te posicionan como referente.'],
     'servicio-seo-sem' => ['SEO y SEM', '/seo-sem.php', ' para que te encuentren', 'Mejoramos tu posición en Google y lanzamos anuncios de búsqueda para que aparezcas cuando te buscan.'],
-    'pantalla' => ['Pantalla LED', '/#pantalla'],
+    'servicio-pantalla' => ['Pantalla LED', '/pantalla-led-raos.php', ' para que te vean en Raos', 'Publicidad exterior en una pantalla de 6 × 3 metros frente a la ITV de Raos, en Maliaño. Proyecto en preparación.'],
 ];
