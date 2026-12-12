@@ -17,7 +17,7 @@ function soto_path(string $path): string {
 function soto_html_paths(string $html): string {
     $base = soto_base_path();
     if ($base === '') return $html;
-    $html = preg_replace_callback('~\b(href|src|action|data-token-url)=("|\x27)/([^/][^"\x27]*|)(\2)~i', static function ($m) use ($base) {
+    $html = preg_replace_callback('~\b(href|src|poster|action|data-token-url)=("|\x27)/([^/][^"\x27]*|)(\2)~i', static function ($m) use ($base) {
         return $m[1] . '=' . $m[2] . htmlspecialchars($base, ENT_QUOTES, 'UTF-8') . '/' . $m[3] . $m[4];
     }, $html);
     return preg_replace_callback('~\bsrcset="([^"]*)"~i', static function ($m) use ($base) {

@@ -62,8 +62,9 @@ include __DIR__.'/header.php';
             $blogVideoPath = '/img/videos/'.($blogVideo['slug'] ?? '');
             if ($blogVideo && is_file(__DIR__.'/..'.$blogVideoPath.'.mp4')):
             ?>
-                <figure class="contact-process-video">
-                    <h2><?= $blogEscape($blogVideo['title']) ?></h2>
+                <?php $blogVideoCard = ($blogVideo['layout'] ?? '') === 'card'; ?>
+                <figure class="contact-process-video<?= $blogVideoCard ? ' blog-video-card' : '' ?>">
+                    <?php if ($blogVideoCard): ?><p class="blog-video-eyebrow">En vídeo</p><h3><?= $blogEscape($blogVideo['title']) ?></h3><?php else: ?><h2><?= $blogEscape($blogVideo['title']) ?></h2><?php endif; ?>
                     <video controls muted playsinline preload="none" data-viewport-video width="720" height="1280"
                            poster="<?= $blogEscape($blogVideoPath.'-portada.jpg') ?>" aria-label="<?= $blogEscape($blogVideo['title']) ?>">
                         <source src="<?= $blogEscape($blogVideoPath.'.mp4') ?>" type="video/mp4">

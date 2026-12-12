@@ -10,6 +10,7 @@ return [
     'approved' => true,
     'video' => [
         'slug' => 'marketing-contenidos',
+        'layout' => 'card', // Trial: compact horizontal card, only on this article for now.
         'title' => 'No publiques por publicar',
         'description' => 'Rebeca explica qué aporta el marketing de contenidos a tu web y cómo orientar cada publicación a quien puede necesitar tus servicios.',
     ],
