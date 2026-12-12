@@ -42,8 +42,19 @@ include __DIR__ . '/header.php';
 <?php $video = $content['videos'][$slug] ?? ''; if ($video && preg_match('~\Aimg/videos/[a-zA-Z0-9_-]+\.mp4\z~', $video) && is_file(__DIR__ . '/../' . $video)):
  $videoPoster = substr($video, 0, -4).'-portada.jpg';
  $videoCaptions = substr($video, 0, -4).'.vtt';
+ $videoTitles = [
+  'google-ads' => 'Google Ads, explicado por Rebeca.',
+  'meta-ads' => 'Instagram y Facebook Ads, explicado por Rebeca.',
+  'diseno-web' => 'Diseño web, explicado por Rebeca.',
+  'chatgpt-ads' => 'ChatGPT Ads, explicado por Rebeca.',
+  'seo' => 'SEO o SEM, ¿cuál necesita tu negocio?',
+  'redes-sociales' => 'Gestión de redes sociales, explicada por Rebeca.',
+  'branding' => 'Tu marca habla antes que tú.',
+  'email-marketing' => 'Email marketing para conectar con tus clientes.',
+  'marketing-contenidos' => 'No publiques por publicar.',
+ ];
 ?>
-<section class="campaign-service-video"><div class="container campaign-split"><div><span class="section-subtitle">TE LO CONTAMOS NOSOTROS</span><h2><?= $escape(['google-ads'=>'Google Ads, explicado por Rebeca.', 'meta-ads'=>'Instagram y Facebook Ads, explicado por Rebeca.', 'diseno-web'=>'Diseño web, explicado por Rebeca.', 'chatgpt-ads'=>'ChatGPT Ads, explicado por Rebeca.', 'seo'=>'SEO o SEM, ¿cuál necesita tu negocio?', 'redes-sociales'=>'Gestión de redes sociales, explicada por Rebeca.', 'branding'=>'Tu marca habla antes que tú.', 'email-marketing'=>'Email marketing para conectar con tus clientes.'][$slug] ?? 'Una conversación con el equipo.') ?></h2><p>Conoce cómo abordamos <?= $escape(['sem' => 'las campañas de Google Ads'][$slug] ?? (preg_match('~^\p{Lu}\p{Ll}*(?:\s|$)~u', $service[0]) ? mb_strtolower(mb_substr($service[0], 0, 1)).mb_substr($service[0], 1) : $service[0])) /* only the first letter, so SEO, Google Ads or ChatGPT keep their capitals */ ?> y qué necesitamos saber de tu negocio.</p><p>Activa el sonido desde los controles para escuchar el vídeo.</p></div><video controls muted playsinline preload="none" data-viewport-video width="720" height="1280"<?php if (is_file(__DIR__.'/../'.$videoPoster)): ?> poster="/<?= $escape($videoPoster) ?>"<?php endif; ?> aria-label="El equipo de Soto Digital explica <?= $escape($service[0]) ?>"><source src="/<?= $escape($video) ?>" type="video/mp4"><?php if (is_file(__DIR__.'/../'.$videoCaptions)): ?><track kind="captions" src="/<?= $escape($videoCaptions) ?>" srclang="es" label="Español" default><?php endif; ?></video></div></section>
+<section class="campaign-service-video"><div class="container campaign-split"><div><span class="section-subtitle">TE LO CONTAMOS NOSOTROS</span><h2><?= $escape($videoTitles[$slug] ?? 'Una conversación con el equipo.') ?></h2><p>Conoce cómo abordamos <?= $escape(['sem' => 'las campañas de Google Ads'][$slug] ?? (preg_match('~^\p{Lu}\p{Ll}*(?:\s|$)~u', $service[0]) ? mb_strtolower(mb_substr($service[0], 0, 1)).mb_substr($service[0], 1) : $service[0])) /* only the first letter, so SEO, Google Ads or ChatGPT keep their capitals */ ?> y qué necesitamos saber de tu negocio.</p><p>Activa el sonido desde los controles para escuchar el vídeo.</p></div><video controls muted playsinline preload="none" data-viewport-video width="720" height="1280"<?php if (is_file(__DIR__.'/../'.$videoPoster)): ?> poster="/<?= $escape($videoPoster) ?>"<?php endif; ?> aria-label="El equipo de Soto Digital explica <?= $escape($service[0]) ?>"><source src="/<?= $escape($video) ?>" type="video/mp4"><?php if (is_file(__DIR__.'/../'.$videoCaptions)): ?><track kind="captions" src="/<?= $escape($videoCaptions) ?>" srclang="es" label="Español" default><?php endif; ?></video></div></section>
 <?php endif; ?>
 <?php foreach (['proposal'=>'TU PROPUESTA, CONCRETADA', 'formats'=>'DÓNDE PUEDE ENCAJAR TU NEGOCIO', 'approach'=>'ASÍ TRABAJAMOS EN SOTO DIGITAL', 'reporting'=>'SEGUIMIENTO CON SENTIDO'] as $blockKey => $blockLabel):
  $detailBlock = $serviceDetails[$blockKey] ?? null;

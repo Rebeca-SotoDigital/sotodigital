@@ -145,6 +145,12 @@ include __DIR__ . '/header.php';
             'El equipo de Soto Digital explica el email marketing',
             'Ver el vídeo de email marketing',
         ],
+        'marketing-contenidos' => [
+            'No publiques por publicar.',
+            'Rebeca explica cómo planificamos contenidos para que tus clientes entiendan lo que ofreces y sepan cómo dar el siguiente paso.',
+            'Rebeca explica el marketing de contenidos de Soto Digital',
+            'Ver el vídeo de marketing de contenidos',
+        ],
     ][$service['slug']] ?? null;
     $explainerPath = '/img/videos/'.$service['slug'];
     if ($explainer && is_file(__DIR__.'/..'.$explainerPath.'.mp4')): ?>

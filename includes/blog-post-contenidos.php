@@ -1,13 +1,18 @@
 <?php
 return [
     'slug' => 'que-publicar-en-la-web-de-tu-negocio',
-    'modified_date' => '2026-12-11',
+    'modified_date' => '2026-12-12',
     'title' => '¿Qué publicar en la web de tu negocio cuando no sabes qué escribir?',
     'seo_title' => 'Qué publicar en la web de tu negocio | Soto Digital',
     'summary' => 'Convierte las preguntas de tus clientes en páginas de servicio, artículos y casos prácticos. Empieza con un plan de cuatro publicaciones.',
     'category' => 'Marketing de contenidos',
     'service_url' => '/marketing-contenidos.php',
     'approved' => true,
+    'video' => [
+        'slug' => 'marketing-contenidos',
+        'title' => 'No publiques por publicar',
+        'description' => 'Rebeca explica qué aporta el marketing de contenidos a tu web y cómo orientar cada publicación a quien puede necesitar tus servicios.',
+    ],
     'takeaway' => 'Elige un servicio y anota las preguntas que recibes sobre él. Responde las dudas breves en la página del servicio, desarrolla las que necesitan más espacio en el blog y muestra cómo trabajas con un caso real. Con esas ideas puedes preparar las primeras cuatro publicaciones de tu web.',
     'sections' => [
         [

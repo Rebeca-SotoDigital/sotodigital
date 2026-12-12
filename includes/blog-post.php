@@ -57,6 +57,21 @@ include __DIR__.'/header.php';
             <?php foreach ($blogPost['sections'] as $section): ?><li><a href="#<?= $blogEscape($section['id']) ?>"><?= $blogEscape($section['title']) ?></a></li><?php endforeach; ?>
         </ol></nav>
         <div class="blog-copy">
+            <?php
+            $blogVideo = $blogPost['video'] ?? null;
+            $blogVideoPath = '/img/videos/'.($blogVideo['slug'] ?? '');
+            if ($blogVideo && is_file(__DIR__.'/..'.$blogVideoPath.'.mp4')):
+            ?>
+                <figure class="contact-process-video">
+                    <h2><?= $blogEscape($blogVideo['title']) ?></h2>
+                    <video controls muted playsinline preload="none" data-viewport-video width="720" height="1280"
+                           poster="<?= $blogEscape($blogVideoPath.'-portada.jpg') ?>" aria-label="<?= $blogEscape($blogVideo['title']) ?>">
+                        <source src="<?= $blogEscape($blogVideoPath.'.mp4') ?>" type="video/mp4">
+                        <a href="<?= $blogEscape($blogVideoPath.'.mp4') ?>">Ver el vídeo</a>
+                    </video>
+                    <figcaption><?= $blogEscape($blogVideo['description']) ?></figcaption>
+                </figure>
+            <?php endif; ?>
             <?php foreach ($blogPost['sections'] as $section): ?>
             <section id="<?= $blogEscape($section['id']) ?>"><h2><?= $blogEscape($section['title']) ?></h2><?= $section['html'] /* Reviewed repository HTML, never request input. */ ?>
                 <?php if (!empty($section['figure'])): $figure = $section['figure']; ?>

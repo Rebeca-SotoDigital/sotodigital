@@ -1,23 +1,21 @@
 # Pendientes de Soto Digital
 
-Actualizado el **11 de diciembre de 2026**.
+Actualizado el **12 de diciembre de 2026**.
 
 ## Vídeos
 
-- [ ] Grabar el vídeo de marketing de contenidos.
 - [ ] Grabar el vídeo general de campañas de publicidad.
 - [ ] Grabar el vídeo de la pantalla LED prevista frente a la ITV de Raos, en Maliaño. Explicar dónde irá, su formato de 6 × 3 metros y cómo pedir información para anunciarse.
 - [ ] Revisar en móvil y escritorio que los vídeos publicados arrancan silenciados al entrar en pantalla, se pausan al salir o cambiar de pestaña y permiten activar el sonido.
 
 ### Vídeos del blog
 
-Cada entrada del blog debe llevar su propio vídeo. Queda grabar e incorporar uno en cada artículo.
+Cada entrada del blog debe llevar su propio vídeo. Queda grabar e incorporar el de estas entradas.
 
 - [ ] [Mi web recibe visitas, pero nadie me contacta](https://soto-digital.com/blog/mi-web-recibe-visitas-pero-no-contactos.php).
 - [ ] [Qué necesitas antes de invertir en Google Ads](https://soto-digital.com/blog/antes-de-invertir-en-google-ads.php).
 - [ ] [SEO o Google Ads: por dónde empezar según tu negocio](https://soto-digital.com/blog/seo-o-google-ads-por-donde-empezar.php).
 - [ ] [Publicidad en ChatGPT: qué valorar antes de invertir](https://soto-digital.com/blog/publicidad-chatgpt-antes-de-invertir.php).
-- [ ] [Qué publicar en la web de tu negocio cuando no sabes qué escribir](https://soto-digital.com/blog/que-publicar-en-la-web-de-tu-negocio.php).
 
 ## Web y publicación en Arsys
 
