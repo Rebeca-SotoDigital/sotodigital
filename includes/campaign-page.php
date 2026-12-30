@@ -43,6 +43,7 @@ include __DIR__ . '/header.php';
  $videoPoster = substr($video, 0, -4).'-portada.jpg';
  $videoCaptions = substr($video, 0, -4).'.vtt';
  $videoTitles = [
+  'estrategia-digital' => 'No anuncies por anunciar.',
   'google-ads' => 'Google Ads, explicado por Rebeca.',
   'meta-ads' => 'Instagram y Facebook Ads, explicado por Rebeca.',
   'diseno-web' => 'Diseño web, explicado por Rebeca.',

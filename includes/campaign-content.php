@@ -78,6 +78,7 @@ return [
   ['name'=>'Jónatan','description'=>'CCO y cofundador.','personal'=>'Los retos no me frenan, me impulsan. Creo en el esfuerzo, la constancia y el compromiso de llevar cada proyecto hasta el final.','approved'=>true,'photo'=>'img/equipo/jonatan.webp'],
  ],
  'videos' => [
+  'estrategia-digital' => 'img/videos/publicidad-digital.mp4',
   'google-ads' => 'img/videos/google-ads.mp4',
   'meta-ads' => 'img/videos/meta-ads.mp4',
   'diseno-web' => 'img/videos/diseno-web.mp4',

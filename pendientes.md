@@ -1,10 +1,10 @@
 # Pendientes de Soto Digital
 
-Actualizado el **12 de diciembre de 2026**.
+Actualizado el **30 de diciembre de 2026**.
 
 ## Vídeos
 
-- [ ] Grabar el vídeo general de campañas de publicidad.
+- [x] Incorporar el vídeo general de campañas de publicidad «No anuncies por anunciar» en publicidad-digital.php y campanas/index.php.
 - [ ] Grabar el vídeo de la pantalla LED prevista frente a la ITV de Raos, en Maliaño. Explicar dónde irá, su formato de 6 × 3 metros y cómo pedir información para anunciarse.
 - [ ] Revisar en móvil y escritorio que los vídeos publicados arrancan silenciados al entrar en pantalla, se pausan al salir o cambiar de pestaña y permiten activar el sonido.
 

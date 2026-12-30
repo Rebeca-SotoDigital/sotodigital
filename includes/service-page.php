@@ -109,6 +109,12 @@ include __DIR__ . '/header.php';
     <?php endif; ?>
     <?php
     $explainer = [
+        'publicidad-digital' => [
+            'No anuncies por anunciar.',
+            'Antes de invertir, decide a quién quieres llegar y qué quieres que haga esa persona después de ver tu anuncio.',
+            'Rebeca explica cómo plantear una campaña de publicidad digital',
+            'Ver el vídeo sobre campañas de publicidad',
+        ],
         'diseno-web' => [
             'Diseño web, explicado por Rebeca.',
             'Qué necesita una web para presentar tu negocio con claridad y facilitar el contacto.',
