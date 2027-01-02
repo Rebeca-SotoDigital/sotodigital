@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Soto Digital//Aviso de gasto en ChatGPT Ads//ES
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+DTSTART:19960331T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19961027T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:revision-chatgpt-ads-ene27@soto-digital.com
+DTSTAMP:20270101T204900Z
+DTSTART;TZID=Europe/Madrid:20270102T090000
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:Revisar gasto de ChatGPT Ads antes de los 150 €
+DESCRIPTION:Abre https://ads.openai.com/ y revisa el gasto acumulado de SD_
+ ChatGPT_Ads_Ene27 desde el inicio.\nComprueba las consultas de Encaje y Ag
+ encia. El gasto puede aparecer con retraso. Si se acerca a 120 € o puede
+  llegar a 150 € antes del próximo aviso\, valora pausar y revisar los r
+ esultados con Jónatan antes de seguir.
+URL:https://ads.openai.com/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT0S
+ACTION:DISPLAY
+DESCRIPTION:Revisa ChatGPT Ads. Comprueba el gasto y los contactos antes de
+  llegar a 150 €.
+END:VALARM
+END:VEVENT
+END:VCALENDAR
